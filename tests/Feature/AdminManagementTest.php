@@ -1,0 +1,209 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AdminActivityLog;
+use App\Models\AppNotification;
+use App\Models\Category;
+use App\Models\DriverProfile;
+use App\Models\Merchant;
+use App\Models\Product;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class AdminManagementTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $admin;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->admin = User::factory()->admin()->create();
+    }
+
+    private function pendingDriver(): DriverProfile
+    {
+        return DriverProfile::create([
+            'user_id' => User::factory()->driver()->create(['full_name' => 'Abdi Warsame'])->id,
+            'license_number' => 'PL-1', 'motorcycle_plate' => 'BS-1',
+        ]);
+    }
+
+    private function pendingMerchant(): Merchant
+    {
+        return Merchant::create([
+            'user_id' => User::factory()->merchant()->create()->id,
+            'shop_name' => 'Hodan Restaurant', 'shop_type' => 'restaurant', 'address' => 'Bosaso',
+        ]);
+    }
+
+    public function test_admin_pages_render(): void
+    {
+        $this->pendingDriver();
+        $this->pendingMerchant();
+
+        foreach (['/admin/drivers' => 'Abdi Warsame', '/admin/merchants' => 'Hodan Restaurant',
+            '/admin/users' => 'Abdi Warsame', '/admin/categories' => 'Add category', '/admin/activity' => 'Activity log'] as $url => $text) {
+            $this->actingAs($this->admin)->get($url)->assertOk()->assertSee($text);
+        }
+    }
+
+    public function test_admin_approves_driver_with_log_and_notification(): void
+    {
+        $driver = $this->pendingDriver();
+
+        $this->actingAs($this->admin)->patch(route('admin.drivers.approve', $driver))->assertRedirect();
+
+        $this->assertSame('approved', $driver->fresh()->verification_status->value);
+        $this->assertTrue(AdminActivityLog::where('action', 'driver.approved')->exists());
+        $this->assertSame('You are verified!', AppNotification::where('user_id', $driver->user_id)->value('title'));
+    }
+
+    public function test_admin_rejects_merchant_with_reason(): void
+    {
+        $merchant = $this->pendingMerchant();
+
+        $this->actingAs($this->admin)->patch(route('admin.merchants.reject', $merchant), ['reason' => 'Address could not be verified']);
+
+        $this->assertSame('rejected', $merchant->fresh()->status->value);
+        $this->assertStringContainsString('Address could not be verified',
+            AppNotification::where('user_id', $merchant->user_id)->value('message'));
+    }
+
+    public function test_approved_merchant_products_become_orderable_for_customers(): void
+    {
+        $merchant = $this->pendingMerchant();
+        Product::create(['merchant_id' => $merchant->id, 'product_name' => 'Camel Steak', 'price' => 6]);
+        $customer = User::factory()->create();
+
+        $this->actingAs($customer)->get('/customer/services?q=camel')->assertDontSee('Hodan Restaurant');
+
+        $this->actingAs($this->admin)->patch(route('admin.merchants.approve', $merchant));
+
+        $this->actingAs($customer)->get('/customer/services?q=camel')->assertSee('Hodan Restaurant')->assertSee('Camel Steak');
+    }
+
+    public function test_admin_blocks_user_and_cannot_block_self(): void
+    {
+        $customer = User::factory()->create();
+
+        $this->actingAs($this->admin)->patch(route('admin.users.status', $customer), ['status' => 'blocked']);
+        $this->assertSame('blocked', $customer->fresh()->status->value);
+
+        $this->actingAs($this->admin)->patch(route('admin.users.status', $this->admin), ['status' => 'blocked'])
+            ->assertSessionHasErrors('status');
+        $this->assertSame('active', $this->admin->fresh()->status->value);
+
+        // The blocked customer is signed out on their next request.
+        $this->actingAs($customer->fresh())->get('/customer/dashboard')->assertRedirect(route('login'));
+    }
+
+    public function test_category_crud(): void
+    {
+        $this->actingAs($this->admin)->post(route('admin.categories.store'), ['category_name' => 'Drinks'])->assertRedirect();
+        $category = Category::where('category_name', 'Drinks')->firstOrFail();
+
+        $this->actingAs($this->admin)->post(route('admin.categories.store'), ['category_name' => 'Drinks'])
+            ->assertSessionHasErrors('category_name');
+
+        $this->actingAs($this->admin)->put(route('admin.categories.update', $category), ['category_name' => 'Cold drinks']);
+        $this->assertSame('Cold drinks', $category->fresh()->category_name);
+
+        $this->actingAs($this->admin)->delete(route('admin.categories.destroy', $category));
+        $this->assertDatabaseMissing('categories', ['id' => $category->id]);
+    }
+
+    public function test_non_admins_cannot_manage(): void
+    {
+        $driver = $this->pendingDriver();
+
+        $this->actingAs(User::factory()->create())->patch(route('admin.drivers.approve', $driver))->assertForbidden();
+        $this->assertSame('pending', $driver->fresh()->verification_status->value);
+    }
+
+    public function test_merchant_manages_own_products_only(): void
+    {
+        Storage::fake('public');
+        $merchant = $this->pendingMerchant();
+        $owner = $merchant->owner;
+
+        $this->actingAs($owner)->post(route('merchant.products.store'), [
+            'product_name' => 'Chicken Suqaar', 'price' => '4.50', 'availability' => 'available',
+            'image' => UploadedFile::fake()->image('suqaar.jpg'),
+        ])->assertRedirect(route('merchant.products.index'));
+
+        $product = Product::firstOrFail();
+        $this->assertSame('4.50', $product->price);
+        Storage::disk('public')->assertExists($product->image);
+
+        $this->actingAs($owner)->patch(route('merchant.products.toggle', $product));
+        $this->assertSame('unavailable', $product->fresh()->availability);
+
+        $this->actingAs($owner)->delete(route('merchant.products.destroy', $product));
+        $this->assertSoftDeleted($product);
+
+        // Another merchant cannot touch it.
+        $other = Merchant::create(['user_id' => User::factory()->merchant()->create()->id, 'shop_name' => 'X', 'shop_type' => 'shop', 'address' => 'Y']);
+        $mine = Product::create(['merchant_id' => $merchant->id, 'product_name' => 'Rice', 'price' => 1]);
+        $this->actingAs($other->owner)->get(route('merchant.products.edit', $mine))->assertNotFound();
+        $this->actingAs($other->owner)->put(route('merchant.products.update', $mine), ['product_name' => 'Hacked', 'price' => 0, 'availability' => 'available'])->assertNotFound();
+        $this->assertSame('Rice', $mine->fresh()->product_name);
+    }
+
+    public function test_merchant_can_update_own_shop_profile_without_changing_approval(): void
+    {
+        $merchant = $this->pendingMerchant();
+        $owner = $merchant->owner;
+
+        $this->actingAs($owner)->get(route('merchant.profile.edit'))
+            ->assertOk()
+            ->assertSee('Shop profile');
+
+        $this->actingAs($owner)->put(route('merchant.profile.update'), [
+            'shop_name' => 'Hodan Kitchen',
+            'description' => 'Somali meals made fresh.',
+            'address' => 'New Road, Bosaso',
+            'district' => 'burcad',
+            'latitude' => '11.2842000',
+            'longitude' => '49.1816000',
+            'status' => 'approved',
+            'shop_type' => 'shop',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $merchant->refresh();
+        $this->assertSame('Hodan Kitchen', $merchant->shop_name);
+        $this->assertSame('New Road, Bosaso', $merchant->address);
+        $this->assertSame('pending', $merchant->status->value);
+        $this->assertSame('restaurant', $merchant->shop_type->value);
+    }
+
+    public function test_merchant_profile_rejects_invalid_coordinates(): void
+    {
+        $merchant = $this->pendingMerchant();
+
+        $this->actingAs($merchant->owner)
+            ->from(route('merchant.profile.edit'))
+            ->put(route('merchant.profile.update'), [
+                'shop_name' => 'Hodan Restaurant',
+                'address' => 'Bosaso',
+                'latitude' => '91',
+                'longitude' => '49',
+            ])
+            ->assertRedirect(route('merchant.profile.edit'))
+            ->assertSessionHasErrors('latitude');
+
+        $this->assertSame('Bosaso', $merchant->fresh()->address);
+    }
+
+    public function test_non_merchants_cannot_open_shop_profile(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('merchant.profile.edit'))
+            ->assertForbidden();
+    }
+}

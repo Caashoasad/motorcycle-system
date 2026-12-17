@@ -1,0 +1,101 @@
+# PROJECT: MOTORCYCLE DELIVERY MANAGEMENT SYSTEM (MDMS)
+
+Act as a Senior Full-Stack Software Engineer, System Architect, UI/UX Designer, Database Engineer, and Mobile Application Developer.
+
+Your task is to design and develop a complete, professional, scalable, and fully functional Motorcycle Delivery Management System (MDMS).
+
+## 1. PROJECT OVERVIEW
+
+Develop a modern motorcycle delivery platform connecting **Customers**, **Motorcycle Drivers**, **Merchants** (restaurants and shops), and **Administrators**.
+
+- **Launch Market:** Bosaso, Puntland, Somalia (designed to expand across Somalia).
+- **Business Models:**
+  1. **Restaurant & Shop Ordering:** Customers browse merchants, filter/select products, add to cart, place orders, and receive deliveries.
+  2. **On-Demand Delivery:** Customers request motorcycle drivers for parcel delivery, document/item errands, or personal pickup between locations without requiring a merchant.
+
+Build a working application with real backend logic, database persistence, authentication, and role-based dashboards—not a static mockup or toy CRUD app.
+
+## 2. TECHNOLOGY STACK & LOCAL ENVIRONMENT
+
+- **Backend & API:** Laravel (PHP 8.2+ recommended) with Laravel REST API (e.g., Laravel Sanctum token auth for mobile/API clients)
+- **Database:** MySQL (MariaDB/MySQL via XAMPP)
+- **Web Frontend:** HTML5, CSS3, JavaScript, Bootstrap 5, Blade templates
+- **Mobile App:** Flutter (Dart)
+- **Maps & Location:** Google Maps API (with a safe coordinate/map fallback when API keys are not yet configured)
+- **Security & Auth:** Secure Laravel authentication, hashed passwords (`bcrypt`/`argon2`), CSRF protection, role-based middleware/policies, server-side validation, prepared statements/ORM
+- **Notifications:** In-app database notifications + SMS provider abstraction/integration
+- **Local Dev Environment:** XAMPP (Apache + MySQL/phpMyAdmin) and Visual Studio Code
+
+## 3. USER ROLES & CAPABILITIES
+
+### A. Customer
+- Register, log in, and manage profile + saved addresses (`addresses` table).
+- Browse approved restaurants and shops, view products/categories, and manage a shopping cart.
+- Place `food_order`, `shopping_order`, `parcel_delivery`, and `personal_pickup` requests with pickup/delivery locations and payment method selection.
+- Track order and delivery status, view order history, submit ratings/reviews (`reviews`), and receive notifications.
+
+### B. Driver
+- Register, submit license and motorcycle details (`driver_profiles`), and log in.
+- Toggle availability (`available`, `busy`, `offline`), view assigned deliveries, and accept or reject requests (`driver_assignment_history`).
+- View pickup/delivery locations and coordinates, update delivery status, publish GPS updates (`driver_current_locations` and `driver_locations`), and view completed deliveries/history.
+
+### C. Merchant
+- Register a restaurant or shop (`merchants`), manage shop profile and status, and manage categories/products (`categories`, `products`, including availability and soft-delete/archive support).
+- View incoming orders, confirm/prepare orders, and view sales/order summaries.
+
+### D. Administrator
+- Secure admin login and dashboard KPIs/statistics.
+- Manage users (customers, drivers, merchants), approve/reject driver and merchant registrations, and manage categories/products.
+- View/manage all orders, assign drivers to deliveries, monitor live delivery progress, manage payments, view reviews, resolve support messages (`support_messages`), and audit `admin_activity_logs`.
+
+## 4. DATABASE REQUIREMENTS
+
+Use database **`motorcycle_delivery_db`** (`utf8mb4` / `utf8mb4_unicode_ci`, `InnoDB`).
+
+Implement the database schema with proper primary keys, foreign keys, `CHECK` constraints, and indexes:
+- Core identity & profiles: `users`, `driver_profiles`, `merchants`, `addresses`
+- Catalog: `categories`, `products` (supporting soft-delete/archiving so historical `order_items` remain intact)
+- Ordering & fulfillment: `orders`, `order_items`, `deliveries`, `driver_assignment_history`, `order_status_history`
+- Location & routing: `driver_current_locations` (latest live driver position for fast dispatch) and `driver_locations` (historical GPS logs)
+- Commerce, trust & operations: `payments`, `reviews`, `notifications`, `delivery_fee_rules` (with effective dates/active status and default rules for `food_order`, `shopping_order`, `parcel_delivery`, and `personal_pickup`), `support_messages`, `admin_activity_logs`
+
+Keep relationships consistent and avoid redundant tables.
+
+## 5. UI/UX & DESIGN SYSTEM
+
+- **Palette:** Deep Navy Blue (`#14213D`) primary, Orange (`#FCA311`) secondary/accent, Light Gray (`#F8FAFC`) canvas, crisp White cards (`#FFFFFF`), Dark Navy text (`#14213D` / `#0F172A`).
+- **Typography:** `Poppins` or `Inter` via Google Fonts.
+- **UI Standards:** Responsive layout, clean top navigation, role-based sidebar dashboards, KPI cards, filterable/searchable tables, clear forms, status badges, and unambiguous action buttons.
+
+## 6. CORE WORKFLOWS, PAYMENTS & TRACKING
+
+- **Order Lifecycle:** Customer creates order -> stored in MySQL -> Merchant confirms/prepares (when applicable) -> Admin assigns driver -> Driver accepts -> picks up -> marks On The Way -> Customer tracks -> Driver marks Delivered -> `order_status_history` & timestamps update -> Customer rates/reviews.
+- **Payments:** Support `cash`, `evc_plus`, `edahab`, `golis`, and `other` in `payments`. Record payment states (`pending`, `paid`, `failed`, `refunded`) and transaction references cleanly behind a provider interface—do **not** fake live mobile-money API calls without official credentials.
+- **Tracking & Fees:** Store pickup/delivery coordinates, compute/store delivery distance and fees using `delivery_fee_rules`, render Google Maps when an API key is set, and provide a clean coordinate/list/map fallback in local development when no key is configured.
+
+## 7. PHASED EXECUTION PLAN (STRICT ORDER)
+
+Execute **one phase at a time**, starting strictly with **Phase 1**:
+
+- **Phase 1:** Project setup, database configuration, architecture & folder structure, and XAMPP run instructions.
+- **Phase 2:** Authentication and role management.
+- **Phase 3:** Admin dashboard.
+- **Phase 4:** Merchant management.
+- **Phase 5:** Product and category management.
+- **Phase 6:** Customer ordering system.
+- **Phase 7:** Driver dashboard and delivery assignments.
+- **Phase 8:** Delivery tracking and order history.
+- **Phase 9:** Payment management.
+- **Phase 10:** Reports, notifications, testing, and optimization.
+- **Phase 11:** REST API development.
+- **Phase 12:** Flutter mobile application.
+
+## 8. ENGINEERING & DELIVERY RULES
+
+- Analyze requirements and explain system architecture + folder structure before writing feature code.
+- Provide **complete, runnable files** with exact file paths—never placeholders or disconnected fragments.
+- Wire real database queries and working actions; no fake buttons or hardcoded mock data where database data belongs.
+- Document required environment variables/API keys and provide safe local/dev fallbacks.
+- Show clear steps to run and test using XAMPP.
+
+**START NOW WITH PHASE 1 ONLY.** Inspect the database structure, explain the architecture and Laravel folder structure, provide the Phase 1 setup/configuration SQL & Laravel files, and explain how to run it in XAMPP. Do not implement Phase 2 or later phases yet.

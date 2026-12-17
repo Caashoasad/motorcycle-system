@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Http\Controllers\Customer;
+
+use App\Http\Controllers\Controller;
+use App\Models\Product;
+use App\Services\Ordering\Cart;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+class CartController extends Controller
+{
+    public function add(Request $request, Product $product, Cart $cart): RedirectResponse
+    {
+        $data = $request->validate(['quantity' => ['nullable', 'integer', 'min:1', 'max:'.Cart::MAX_QTY]]);
+
+        $orderable = Product::orderable()->whereKey($product->id)
+            ->whereHas('merchant', fn ($m) => $m->approved())->exists();
+        abort_unless($orderable, 404);
+
+        $replaced = $cart->add($product, (int) ($data['quantity'] ?? 1));
+
+        return back()->with('status', $replaced
+            ? "Your cart had items from another shop, so it was cleared. {$product->product_name} added."
+            : "{$product->product_name} added to your cart.");
+    }
+
+    public function update(Request $request, int $productId, Cart $cart): RedirectResponse
+    {
+        $data = $request->validate(['quantity' => ['required', 'integer', 'min:0', 'max:'.Cart::MAX_QTY]]);
+
+        $cart->update($productId, (int) $data['quantity']);
+
+        return back();
+    }
+
+    public function clear(Cart $cart): RedirectResponse
+    {
+        $cart->clear();
+
+        return redirect()->route('customer.services')->with('status', 'Your cart is now empty.');
+    }
+}
