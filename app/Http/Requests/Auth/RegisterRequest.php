@@ -65,20 +65,20 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'phone.regex' => 'Enter a valid phone number, e.g. +252 90 123 4567.',
-            'required_if' => 'The :attribute field is required.',
-            'phone.required_unless' => 'Drivers and merchants need a phone number.',
-            'email.unique' => 'An account with this email already exists. Sign in instead.',
-            'terms.accepted' => 'You must accept the terms to create an account.',
+            'phone.regex' => __('Enter a valid phone number, e.g. +252 90 123 4567.'),
+            'required_if' => __('The :attribute field is required.'),
+            'phone.required_unless' => __('Drivers and merchants need a phone number.'),
+            'email.unique' => __('An account with this email already exists. Sign in instead.'),
+            'terms.accepted' => __('You must accept the terms to create an account.'),
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'shop_address' => 'shop address',
-            'shop_type' => 'business type',
-            'license_number' => 'licence number',
+            'shop_address' => __('shop address'),
+            'shop_type' => __('business type'),
+            'license_number' => __('licence number'),
         ];
     }
 }

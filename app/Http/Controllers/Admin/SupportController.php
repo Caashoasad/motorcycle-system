@@ -66,7 +66,7 @@ class SupportController extends Controller
             $replied ? 'Support replied to your message' : 'Support request updated',
             $replied
                 ? "\"{$supportMessage->subject}\": open Support to read the reply."
-                : "\"{$supportMessage->subject}\" is now {$supportMessage->status->label()}.");
+                : "\"{$supportMessage->subject}\" is now {$supportMessage->status->englishLabel()}.");
         $log->log($request->user(), $replied ? 'support.reply' : 'support.status',
             "Support message #{$supportMessage->id} set to {$supportMessage->status->value}");
 

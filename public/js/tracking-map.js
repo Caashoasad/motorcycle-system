@@ -1,5 +1,5 @@
 /*
- * MDMS order tracking map (Leaflet + OpenStreetMap tiles, no API key).
+ * Order tracking map (Leaflet + OpenStreetMap tiles, no API key).
  *
  *   <div class="track-map" data-track-url="/customer/orders/5/tracking" data-status-target="#trackStatus"></div>
  *
@@ -12,6 +12,8 @@
     'use strict';
 
     var POLL_MS = 10000;
+    // Page language strings, set by partials/map-assets.blade.php.
+    var text = window.trackingText;
 
     function pin(cls, iconHtml) {
         return L.divIcon({ className: 'map-pin ' + cls, html: iconHtml, iconSize: [34, 34], iconAnchor: [17, 17] });
@@ -40,8 +42,8 @@
         function draw(data) {
             var bounds = [];
 
-            [['pickup', 'pin-pickup', '<i class="bi bi-box-seam"></i>', 'Pickup'],
-             ['dropoff', 'pin-dropoff', '<i class="bi bi-geo-alt-fill"></i>', 'Drop-off']].forEach(function (d) {
+            [['pickup', 'pin-pickup', '<i class="bi bi-box-seam"></i>', text.pickup],
+             ['dropoff', 'pin-dropoff', '<i class="bi bi-geo-alt-fill"></i>', text.dropoff]].forEach(function (d) {
                 var p = data[d[0]];
                 if (layers[d[0]]) { map.removeLayer(layers[d[0]]); layers[d[0]] = null; }
                 if (p) {
@@ -61,11 +63,11 @@
             if (drv && drv.lat !== null) {
                 var ll = [drv.lat, drv.lng];
                 if (!layers.driver) {
-                    layers.driver = L.marker(ll, { icon: pin('pin-driver', '<i class="bi bi-scooter"></i>'), title: 'Driver', zIndexOffset: 1000 }).addTo(map);
+                    layers.driver = L.marker(ll, { icon: pin('pin-driver', '<i class="bi bi-scooter"></i>'), title: text.driver, zIndexOffset: 1000 }).addTo(map);
                 } else {
                     layers.driver.setLatLng(ll);
                 }
-                layers.driver.bindPopup('<strong>' + escapeHtml(drv.name) + '</strong><br>Updated ' + escapeHtml(drv.updated_human));
+                layers.driver.bindPopup('<strong>' + escapeHtml(drv.name) + '</strong><br>' + escapeHtml(text.updated.replace(':time', drv.updated_human)));
                 bounds.push(ll);
             } else if (layers.driver) {
                 map.removeLayer(layers.driver); layers.driver = null;
@@ -79,15 +81,15 @@
             }
 
             if (data.live && drv && drv.lat !== null) {
-                setStatus('<span class="live-dot"></span> <strong>' + escapeHtml(drv.name) + '</strong> · ' +
-                    escapeHtml(data.order_status_label) + ' · updated ' + escapeHtml(drv.updated_human));
+                setStatus('<span class="live-dot"></span> <strong>' + escapeHtml(drv.name) + '</strong>, ' +
+                    escapeHtml(data.order_status_label) + ', ' + escapeHtml(text.updated.replace(':time', drv.updated_human)));
             } else if (data.live && drv) {
-                setStatus('<i class="bi bi-hourglass-split"></i> Waiting for ' + escapeHtml(drv.name) + '\'s location…');
+                setStatus('<i class="bi bi-hourglass-split"></i> ' + escapeHtml(text.waitingFor.replace(':name', drv.name)));
             } else if (data.live) {
-                setStatus('<i class="bi bi-hourglass-split"></i> Waiting for the driver\'s location…');
+                setStatus('<i class="bi bi-hourglass-split"></i> ' + escapeHtml(text.waiting));
             } else {
                 setStatus('<i class="bi bi-flag-fill"></i> ' + escapeHtml(data.order_status_label) +
-                    (data.trail && data.trail.length > 1 ? ' · route driven shown in orange' : ''));
+                    (data.trail && data.trail.length > 1 ? ', ' + escapeHtml(text.route) : ''));
             }
 
             return data.live;
@@ -102,7 +104,7 @@
                     if (live) timer = setTimeout(tick, POLL_MS);
                 })
                 .catch(function () {
-                    setStatus('<i class="bi bi-wifi-off"></i> Connection problem, retrying…');
+                    setStatus('<i class="bi bi-wifi-off"></i> ' + escapeHtml(text.offline));
                     clearTimeout(timer);
                     timer = setTimeout(tick, POLL_MS * 2);
                 });

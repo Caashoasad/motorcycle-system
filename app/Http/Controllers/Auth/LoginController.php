@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Services\AdminActivityLogger;
+use App\Support\Locale;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ class LoginController extends Controller
         $logger->log($user, 'auth.login', 'Signed in');
 
         return redirect()->intended(route('dashboard'))
-            ->with('status', 'Welcome back, '.$user->full_name.'!');
+            ->with('status', __('Welcome back, :name!', ['name' => $user->full_name], Locale::resolve($request, $user)));
     }
 
     public function destroy(Request $request, AdminActivityLogger $logger): RedirectResponse
@@ -40,6 +41,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('status', 'You have been signed out.');
+        return redirect()->route('login')->with('status', __('You have been signed out.', locale: Locale::resolve($request, null)));
     }
 }

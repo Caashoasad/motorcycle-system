@@ -40,7 +40,7 @@ class OrderPlacer
         $lines = $cart->lines();
 
         if (! $merchant || $lines->isEmpty()) {
-            throw ValidationException::withMessages(['cart' => 'Your cart is empty or the shop is no longer available.']);
+            throw ValidationException::withMessages(['cart' => __('Your cart is empty or the shop is no longer available.')]);
         }
 
         $type = $merchant->shop_type->value === 'restaurant' ? OrderType::FoodOrder : OrderType::ShoppingOrder;
@@ -203,7 +203,7 @@ class OrderPlacer
         ]);
 
         $this->notify($customer->id, 'Order '.$order->order_number.' placed',
-            $order->order_type->label().' received. We will notify you as it progresses.', NotificationType::Order);
+            $order->order_type->englishLabel().' received. We will notify you as it progresses.', NotificationType::Order);
 
         return $order;
     }
@@ -220,7 +220,7 @@ class OrderPlacer
         $isFirst = ! $customer->addresses()->exists();
 
         $customer->addresses()->create([
-            'address_name' => $data['address_name'] ?: 'Saved address',
+            'address_name' => $data['address_name'] ?: __('Saved address'),
             'full_address' => $data['address'],
             'district' => $data['district'] ?? null,
             'latitude' => $data['latitude'],

@@ -23,7 +23,7 @@ class OrderActionController extends Controller
 
         // Only before anyone has started working on it.
         if ($order->status !== OrderStatus::Pending) {
-            return back()->withErrors(['cancel' => 'This order can no longer be cancelled because it is already '.$order->status->label().'. Please contact support.']);
+            return back()->withErrors(['cancel' => __('This order can no longer be cancelled. Its status is now “:status”. Please contact support.', ['status' => $order->status->label()])]);
         }
 
         $reason = ($data['reason'] ?? null) ?: 'Cancelled by customer';
@@ -48,7 +48,7 @@ class OrderActionController extends Controller
                 "The customer cancelled this order: {$reason}", NotificationType::Order);
         }
 
-        return back()->with('status', "Order {$order->order_number} has been cancelled.");
+        return back()->with('status', __('Order :order has been cancelled.', ['order' => $order->order_number]));
     }
 
     public function review(Request $request, Order $order): RedirectResponse
@@ -57,10 +57,10 @@ class OrderActionController extends Controller
         $order->load('delivery', 'review');
 
         if ($order->status !== OrderStatus::Delivered) {
-            return back()->withErrors(['review' => 'You can rate an order once it has been delivered.']);
+            return back()->withErrors(['review' => __('You can rate an order once it has been delivered.')]);
         }
         if ($order->review) {
-            return back()->withErrors(['review' => 'You have already rated this order.']);
+            return back()->withErrors(['review' => __('You have already rated this order.')]);
         }
 
         $hasDriver = (bool) $order->delivery?->driver_id;
@@ -82,7 +82,7 @@ class OrderActionController extends Controller
             'comment' => $data['comment'] ?? null,
         ]);
 
-        return back()->with('status', 'Thank you for your feedback!');
+        return back()->with('status', __('Thank you for your feedback!'));
     }
 
     private function authorizeOrder(Request $request, Order $order): void

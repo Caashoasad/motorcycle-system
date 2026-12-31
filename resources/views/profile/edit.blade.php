@@ -1,16 +1,15 @@
 @extends($layout)
 
-@section('title', 'Profile')
+@section('title', __('Profile'))
 
 @section('breadcrumb')
-    <li class="breadcrumb-item active" aria-current="page">Profile</li>
+    <li class="breadcrumb-item active" aria-current="page">{{ __('Profile') }}</li>
 @endsection
 
 @section('content')
     <div class="mb-4">
-        <div class="page-eyebrow">Account</div>
-        <h1 class="page-title">My profile</h1>
-        <p class="page-sub">Keep your personal details and photos up to date.</p>
+        <h1 class="page-title">{{ __('My profile') }}</h1>
+        <p class="page-sub">{{ __('Keep your personal details and photos up to date.') }}</p>
     </div>
 
     <div class="row g-4">
@@ -20,94 +19,94 @@
                 <div class="profile-cover-frame">
                     <div class="profile-cover-preview" id="cover-image-preview">
                         @if ($user->cover_image)
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->cover_image) }}" alt="Current cover image">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->cover_image) }}" alt="{{ __('Current cover image') }}">
                         @else
                             <div class="profile-cover-placeholder" data-preview-fallback>
-                                <i class="bi bi-image"></i><span>Your cover photo will appear here</span>
+                                <i class="bi bi-image"></i><span>{{ __('Your cover photo will appear here') }}</span>
                             </div>
                         @endif
-                        <button type="button" class="profile-cover-action" data-file-picker="cover_image" aria-label="Change cover photo">
+                        <button type="button" class="profile-cover-action" data-file-picker="cover_image" aria-label="{{ __('Change cover photo') }}">
                             <i class="bi bi-camera-fill" aria-hidden="true"></i>
-                            <span>Change cover</span>
+                            <span>{{ __('Change cover') }}</span>
                         </button>
                     </div>
                     <div class="profile-avatar-preview" id="profile-image-preview">
                         @if ($user->profile_image)
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->profile_image) }}" alt="Current profile photo">
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($user->profile_image) }}" alt="{{ __('Current profile photo') }}">
                         @else
                             <span class="profile-avatar-fallback" data-preview-fallback>{{ mb_strtoupper(mb_substr($user->full_name, 0, 1)) }}</span>
                         @endif
-                        <button type="button" class="profile-avatar-action" data-file-picker="profile_image" aria-label="Change profile picture">
+                        <button type="button" class="profile-avatar-action" data-file-picker="profile_image" aria-label="{{ __('Change profile picture') }}">
                             <i class="bi bi-camera-fill" aria-hidden="true"></i>
                         </button>
                     </div>
                     <div class="profile-cover-summary">
                         <h2>{{ $user->full_name }}</h2>
-                        <p>{{ $user->role->label() }} account</p>
+                        <p>{{ __(':role account', ['role' => $user->role->label()]) }}</p>
                     </div>
                 </div>
                 <div class="d-card-body">
                     <div class="profile-image-fields">
-                        <h2 class="d-card-title mb-1">Profile photos</h2>
-                        <p class="small text-body-secondary mb-3">Update the photos shown on your account.</p>
+                        <h2 class="d-card-title mb-1">{{ __('Profile photos') }}</h2>
+                        <p class="small text-body-secondary mb-3">{{ __('Update the photos shown on your account.') }}</p>
                         <div class="row g-3 mb-4">
                             <div class="col-md-6">
                                 <input id="profile_image" name="profile_image" type="file" accept="image/jpeg,image/png,image/webp" hidden
-                                       data-image-preview="#profile-image-preview" aria-label="Profile picture">
+                                       data-image-preview="#profile-image-preview" aria-label="{{ __('Profile picture') }}">
                                 <div class="profile-upload-card">
                                     <span class="profile-upload-icon"><i class="bi bi-person-circle" aria-hidden="true"></i></span>
                                     <span class="profile-upload-copy">
-                                        <strong>Profile picture</strong>
-                                        <small>JPG, PNG or WebP · 2 MB max</small>
+                                        <strong>{{ __('Profile picture') }}</strong>
+                                        <small>{{ __('JPG, PNG or WebP, up to :size MB', ['size' => 2]) }}</small>
                                         @error('profile_image') <small class="profile-upload-error">{{ $message }}</small> @enderror
                                     </span>
-                                    <button type="button" class="profile-upload-action" data-file-picker="profile_image" aria-label="Change profile picture">
-                                        <i class="bi bi-camera-fill" aria-hidden="true"></i><span>Edit</span>
+                                    <button type="button" class="profile-upload-action" data-file-picker="profile_image" aria-label="{{ __('Change profile picture') }}">
+                                        <i class="bi bi-camera-fill" aria-hidden="true"></i><span>{{ __('Edit') }}</span>
                                     </button>
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <input id="cover_image" name="cover_image" type="file" accept="image/jpeg,image/png,image/webp" hidden
-                                       data-image-preview="#cover-image-preview" aria-label="Cover photo">
+                                       data-image-preview="#cover-image-preview" aria-label="{{ __('Cover photo') }}">
                                 <div class="profile-upload-card">
                                     <span class="profile-upload-icon"><i class="bi bi-image" aria-hidden="true"></i></span>
                                     <span class="profile-upload-copy">
-                                        <strong>Cover photo</strong>
-                                        <small>JPG, PNG or WebP · 5 MB max</small>
+                                        <strong>{{ __('Cover photo') }}</strong>
+                                        <small>{{ __('JPG, PNG or WebP, up to :size MB', ['size' => 5]) }}</small>
                                         @error('cover_image') <small class="profile-upload-error">{{ $message }}</small> @enderror
                                     </span>
-                                    <button type="button" class="profile-upload-action" data-file-picker="cover_image" aria-label="Change cover photo">
-                                        <i class="bi bi-camera-fill" aria-hidden="true"></i><span>Edit</span>
+                                    <button type="button" class="profile-upload-action" data-file-picker="cover_image" aria-label="{{ __('Change cover photo') }}">
+                                        <i class="bi bi-camera-fill" aria-hidden="true"></i><span>{{ __('Edit') }}</span>
                                     </button>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <h2 class="d-card-title mb-3"><i class="bi bi-person-circle text-mdms-orange me-1"></i> Personal details</h2>
+                    <h2 class="d-card-title mb-3"><i class="bi bi-person-circle text-mdms-orange me-1"></i> {{ __('Personal details') }}</h2>
                     <div class="mb-3">
-                        <label for="full_name" class="form-label fw-medium">Full name</label>
+                        <label for="full_name" class="form-label fw-medium">{{ __('Full name') }}</label>
                         <input id="full_name" name="full_name" value="{{ old('full_name', $user->full_name) }}" maxlength="150" required autocomplete="name"
                                class="form-control @error('full_name') is-invalid @enderror">
                         @error('full_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
-                            <label for="email" class="form-label fw-medium">Email address</label>
+                            <label for="email" class="form-label fw-medium">{{ __('Email address') }}</label>
                             <input id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required autocomplete="email"
                                    class="form-control @error('email') is-invalid @enderror">
                             @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            <div class="form-text">You sign in with this email.</div>
+                            <div class="form-text">{{ __('You sign in with this email.') }}</div>
                         </div>
                         <div class="col-md-6">
-                            <label for="phone" class="form-label fw-medium">Phone number <span class="text-body-secondary fw-normal">(optional)</span></label>
+                            <label for="phone" class="form-label fw-medium">{{ __('Phone number') }} <span class="text-body-secondary fw-normal">({{ __('optional') }})</span></label>
                             <input id="phone" name="phone" type="tel" value="{{ old('phone', $user->phone) }}" autocomplete="tel"
                                    placeholder="+252 90 123 4567" class="form-control @error('phone') is-invalid @enderror">
                             @error('phone') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            <div class="form-text">Pre-filled at checkout so drivers can call you.</div>
+                            <div class="form-text">{{ __('Pre-filled at checkout so drivers can call you.') }}</div>
                         </div>
                     </div>
-                    <button class="btn btn-mdms" type="submit"><i class="bi bi-check-lg me-1"></i> Save profile</button>
+                    <button class="btn btn-mdms" type="submit"><i class="bi bi-check-lg me-1"></i> {{ __('Save profile') }}</button>
                 </div>
             </form>
         </div>
@@ -116,11 +115,11 @@
             <form method="POST" action="{{ route('profile.password') }}" class="d-card mb-3" novalidate>
                 @csrf @method('PUT')
                 <div class="d-card-body">
-                    <h2 class="d-card-title mb-3"><i class="bi bi-shield-lock text-mdms-orange me-1"></i> Change password</h2>
+                    <h2 class="d-card-title mb-3"><i class="bi bi-shield-lock text-mdms-orange me-1"></i> {{ __('Change password') }}</h2>
                     @foreach ([
-                        'current_password' => ['Current password', 'current-password'],
-                        'password' => ['New password', 'new-password'],
-                        'password_confirmation' => ['Confirm new password', 'new-password'],
+                        'current_password' => [__('Current password'), 'current-password'],
+                        'password' => [__('New password'), 'new-password'],
+                        'password_confirmation' => [__('Confirm new password'), 'new-password'],
                     ] as $field => [$label, $ac])
                         <div class="mb-3">
                             <label for="{{ $field }}" class="form-label fw-medium">{{ $label }}</label>
@@ -129,16 +128,16 @@
                             @error($field, 'password') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
                     @endforeach
-                    <div class="form-text mb-3">At least 8 characters, with letters and numbers.</div>
-                    <button class="btn btn-navy" type="submit"><i class="bi bi-key me-1"></i> Update password</button>
+                    <div class="form-text mb-3">{{ __('At least 8 characters, with letters and numbers.') }}</div>
+                    <button class="btn btn-navy" type="submit"><i class="bi bi-key me-1"></i> {{ __('Update password') }}</button>
                 </div>
             </form>
 
             <div class="d-card">
                 <div class="d-card-body small text-body-secondary">
-                    <i class="bi bi-calendar-check me-1"></i> Member since {{ $user->created_at->format('F Y') }}
+                    <i class="bi bi-calendar-check me-1"></i> {{ __('Member since :date', ['date' => $user->created_at->translatedFormat('M Y')]) }}
                     @if ($user->hasRole('customer'))
-                        · <a href="{{ route('customer.addresses.index') }}">Manage saved addresses</a>
+                        <br><a href="{{ route('customer.addresses.index') }}">{{ __('Manage saved addresses') }}</a>
                     @endif
                 </div>
             </div>

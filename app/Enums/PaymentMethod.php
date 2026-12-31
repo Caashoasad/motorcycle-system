@@ -14,7 +14,7 @@ enum PaymentMethod: string
     case Golis = 'golis';
     case Other = 'other';
 
-    public function label(): string
+    public function englishLabel(): string
     {
         return match ($this) {
             self::Cash => 'Cash on Delivery',

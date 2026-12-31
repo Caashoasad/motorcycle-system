@@ -61,7 +61,7 @@ class ProfileController extends Controller
             }
         }
 
-        return back()->with('status', 'Your profile has been updated.');
+        return back()->with('status', __('Your profile has been updated.'));
     }
 
     public function password(Request $request): RedirectResponse
@@ -73,6 +73,6 @@ class ProfileController extends Controller
 
         $request->user()->update(['password' => $request->input('password')]);
 
-        return back()->with('status', 'Your password has been changed.');
+        return back()->with('status', __('Your password has been changed.'));
     }
 }

@@ -28,7 +28,7 @@ class PasswordResetController extends Controller
 
         Password::sendResetLink($data);
 
-        return back()->with('status', 'If an account uses that email, a reset link is on its way. Check your inbox and spam folder.');
+        return back()->with('status', __('If an account uses that email, a reset link is on its way. Check your inbox and spam folder.'));
     }
 
     public function edit(Request $request, string $token): View
@@ -56,9 +56,9 @@ class PasswordResetController extends Controller
 
         if ($status !== Password::PASSWORD_RESET) {
             return back()->withInput($request->only('email'))
-                ->withErrors(['email' => 'This reset link is invalid or has expired. Please request a new one.']);
+                ->withErrors(['email' => __('This reset link is invalid or has expired. Please request a new one.')]);
         }
 
-        return redirect()->route('login')->with('status', 'Your password has been reset. Sign in with the new one.');
+        return redirect()->route('login')->with('status', __('Your password has been reset. Sign in with the new one.'));
     }
 }

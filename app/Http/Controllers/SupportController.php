@@ -46,6 +46,6 @@ class SupportController extends Controller
 
         $notifier->sendToAdmins('New support message', "{$request->user()->full_name}: {$subject}");
 
-        return back()->with('status', 'Message sent. Our team will reply here.');
+        return back()->with('status', __('Message sent. Our team will reply here.'));
     }
 }

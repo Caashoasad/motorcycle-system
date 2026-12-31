@@ -20,27 +20,27 @@ class ServiceController extends Controller
     /** The four services, with words customers might search for. */
     public const SERVICES = [
         'food_order' => [
-            'icon' => 'bi-egg-fried', 'title' => 'Food delivery',
+            'icon' => 'bi-egg-fried', 'title' => 'Food delivery', 'short' => 'Food',
             'text' => 'Meals from Bosaso restaurants, delivered hot.',
-            'keywords' => 'food restaurant meal lunch dinner breakfast eat hungry rice pasta suqaar grill',
+            'keywords' => 'food restaurant meal lunch dinner breakfast eat hungry rice pasta suqaar grill cunto cunno makhaayad quraac qado casho bariis baasto hilib kalluun digaag gaajo',
             'cta' => 'Browse restaurants', 'target' => ['type' => 'restaurant'],
         ],
         'shopping_order' => [
-            'icon' => 'bi-basket2', 'title' => 'Shopping',
+            'icon' => 'bi-basket2', 'title' => 'Shopping', 'short' => 'Shop',
             'text' => 'Groceries and everyday items from local shops.',
-            'keywords' => 'shop shopping grocery groceries supermarket store market buy items pharmacy',
+            'keywords' => 'shop shopping grocery groceries supermarket store market buy items pharmacy dukaan suuq iibso raashin alaab dhar kabo farmashi',
             'cta' => 'Browse shops', 'target' => ['type' => 'shop'],
         ],
         'parcel_delivery' => [
-            'icon' => 'bi-box-seam', 'title' => 'Parcel delivery',
+            'icon' => 'bi-box-seam', 'title' => 'Parcel delivery', 'short' => 'Parcel',
             'text' => 'Send packages and documents across the city.',
-            'keywords' => 'parcel package send courier document documents letter delivery errand item',
+            'keywords' => 'parcel package send courier document documents letter delivery errand item xirmo dirid baakad warqad dukumeenti',
             'cta' => 'Send a parcel', 'route' => 'parcel_delivery',
         ],
         'personal_pickup' => [
-            'icon' => 'bi-person-walking', 'title' => 'Personal pickup',
+            'icon' => 'bi-person-walking', 'title' => 'Personal pickup', 'short' => 'Ride',
             'text' => 'A motorcycle ride from one place to another.',
-            'keywords' => 'pickup ride lift transport taxi bike motorcycle person travel',
+            'keywords' => 'pickup ride lift transport taxi bike motorcycle person travel qaadis raacid mooto safar',
             'cta' => 'Request a pickup', 'route' => 'personal_pickup',
         ],
     ];
@@ -57,7 +57,7 @@ class ServiceController extends Controller
                 return $s + ['key' => $key, 'from' => $rule ? $rule->feeFor(0) : null];
             })
             ->when($q !== '', fn ($c) => $c->filter(fn ($s) => Str::contains(
-                Str::lower($s['title'].' '.$s['text'].' '.$s['keywords']),
+                Str::lower($s['title'].' '.__($s['title']).' '.$s['text'].' '.$s['keywords']),
                 collect(preg_split('/\s+/', Str::lower($q)))->filter()->all(),
             )));
 
@@ -72,6 +72,7 @@ class ServiceController extends Controller
                 ->orWhereHas('products', fn (Builder $p) => $p->orderable()
                     ->where(fn (Builder $pp) => $pp->where('product_name', 'like', $like)->orWhere('description', 'like', $like)))))
             ->withCount(['products' => fn (Builder $p) => $p->orderable()])
+            ->with('coverProduct')
             ->orderBy('shop_name')
             ->paginate(12)
             ->withQueryString();

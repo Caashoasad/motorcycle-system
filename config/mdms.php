@@ -10,8 +10,11 @@
 
 return [
 
+    // Language for visitors who haven't chosen one: "so" (Somali) or "en" (English).
+    'default_locale' => env('MDMS_DEFAULT_LOCALE', 'so'),
+
     'brand' => [
-        'name' => env('APP_NAME', 'MDMS'),
+        'name' => env('MDMS_BRAND_NAME', 'OOGGO'),
         'tagline' => 'Fast motorcycle delivery across Bosaso',
         // Design system palette (also defined as CSS variables in public/css/mdms.css).
         'colors' => [
@@ -47,7 +50,7 @@ return [
     'sms' => [
         // "log" writes SMS to storage/logs/laravel.log; real providers are added in Phase 10.
         'driver' => env('SMS_DRIVER', 'log'),
-        'sender_id' => env('SMS_SENDER_ID', 'MDMS'),
+        'sender_id' => env('SMS_SENDER_ID', 'OOGGO'),
     ],
 
     'payments' => [

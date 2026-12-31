@@ -51,15 +51,15 @@ abstract class DeliveryDetailsRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'address.required_without' => 'Enter your delivery address or choose a saved one.',
-            'contact_phone.regex' => 'Enter a valid phone number, e.g. +252 90 123 4567.',
-            'contact_phone.required' => 'We need a phone number so the driver can reach you.',
+            'address.required_without' => __('Enter your delivery address or choose a saved one.'),
+            'contact_phone.regex' => __('Enter a valid phone number, e.g. +252 90 123 4567.'),
+            'contact_phone.required' => __('We need a phone number so the driver can reach you.'),
         ];
     }
 
     public function attributes(): array
     {
-        return ['contact_name' => 'contact name', 'contact_phone' => 'phone number', 'payment_method' => 'payment method'];
+        return ['contact_name' => __('contact name'), 'contact_phone' => __('phone number'), 'payment_method' => __('payment method')];
     }
 
     /**

@@ -8,17 +8,17 @@
 
 <div class="d-card mb-3">
     <div class="d-card-body">
-        <div class="form-section-title"><span class="step">{{ $step }}</span> Payment</div>
+        <div class="form-section-title"><span class="step">{{ $step }}</span> {{ __('Payment') }}</div>
         @if ($mockPaymentEnabled === true)
-            <p class="small text-warning-emphasis mb-3">Golis test mode: no real money is charged or transferred. The shop receives the order after you confirm the test payment.</p>
+            <p class="small text-body-secondary mb-3">{{ __('Golis test mode: no real money is charged or transferred. The shop receives the order after you confirm the test payment.') }}</p>
         @elseif ($mockPaymentEnabled === false)
-            <div class="alert alert-warning small">Online payment is not connected yet. Orders cannot be submitted until a payment provider is configured.</div>
+            <div class="alert alert-warning small">{{ __('Online payment is not connected yet. Orders cannot be submitted until a payment provider is configured.') }}</div>
         @else
-            <p class="small text-body-secondary mb-3">You pay the driver on delivery, in cash or by mobile money.</p>
+            <p class="small text-body-secondary mb-3">{{ __('You pay the driver on delivery, in cash or by mobile money.') }}</p>
         @endif
 
         @if ($methods !== [])
-            <div class="row g-2" role="radiogroup" aria-label="Payment method">
+            <div class="row g-2" role="radiogroup" aria-label="{{ __('Payment method') }}">
                 @foreach ($methods as $method)
                     <div class="col-sm-6 col-lg-4">
                         <input type="radio" class="btn-check" name="payment_method" id="pay-{{ $method->value }}" value="{{ $method->value }}"
@@ -33,9 +33,9 @@
             @error('payment_method') <div class="text-danger small mt-2">{{ $message }}</div> @enderror
         @endif
 
-        <label for="notes" class="form-label fw-medium mt-4">Notes for the driver <span class="text-body-secondary fw-normal">(optional)</span></label>
+        <label for="notes" class="form-label mt-4">{{ __('Notes for the driver') }} <span class="text-body-secondary fw-normal">({{ __('optional') }})</span></label>
         <textarea id="notes" name="notes" rows="2" maxlength="1000" class="form-control @error('notes') is-invalid @enderror"
-                  placeholder="Gate colour, floor, call before arriving…">{{ old('notes') }}</textarea>
+                  placeholder="{{ __('Gate colour, floor, call before arriving…') }}">{{ old('notes') }}</textarea>
         @error('notes') <div class="invalid-feedback">{{ $message }}</div> @enderror
     </div>
 </div>

@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\User;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -16,6 +17,7 @@ class DemoSeederTest extends TestCase
 
     public function test_demo_data_covers_every_role_and_is_not_duplicated(): void
     {
+        Storage::fake('public');
         $this->seed(DemoSeeder::class);
         $orders = Order::count();
         $this->seed(DemoSeeder::class);

@@ -18,6 +18,8 @@ use App\Services\Ordering\OrderPlacer;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -38,6 +40,12 @@ class DemoSeeder extends Seeder
         ['Behind the central market', 'baalade', 11.2875, 49.1862],
         ['Airport road, second gate', 'burcad', 11.2768, 49.1701],
         ['Opposite the university', 'biyo_kulule', 11.2723, 49.1885],
+    ];
+
+    /** Photos from public/img/site for the sample products. */
+    private const PHOTOS = [
+        'Grilled fish' => 'fish', 'Fried chicken' => 'chicken', 'Beef skewers' => 'skewers', 'Fresh orange juice' => 'juice',
+        'Leather shoes' => 'dress-shoes', 'Coconut oil' => 'coconut-oil', 'Face cream' => 'cream', 'Shampoo' => 'shampoo',
     ];
 
     private User $admin;
@@ -89,10 +97,10 @@ class DemoSeeder extends Seeder
 
         $shops = [
             $this->shop('Demo Restaurant', 'merchant@demo.test', 1, 'restaurant', 'bandar_qaasim', [11.2842, 49.1816], 'Meals', [
-                'Rice with grilled goat' => 6.50, 'Chicken suqaar' => 4.50, 'Grilled fish' => 7.00, 'Fresh mango juice' => 1.50,
+                'Grilled fish' => 7.00, 'Fried chicken' => 4.50, 'Beef skewers' => 6.50, 'Fresh orange juice' => 1.50,
             ]),
-            $this->shop('Demo Mini Market', 'merchant2@demo.test', 2, 'shop', 'baalade', [11.2869, 49.1840], 'Groceries', [
-                'Rice, 5 kg' => 5.75, 'Cooking oil, 3 L' => 6.20, 'Powdered milk' => 4.10, 'Drinking water, 12 pack' => 2.40,
+            $this->shop('Demo Mini Market', 'merchant2@demo.test', 2, 'shop', 'baalade', [11.2869, 49.1840], 'Fashion and beauty', [
+                'Leather shoes' => 25.00, 'Coconut oil' => 6.20, 'Face cream' => 8.50, 'Shampoo' => 4.40,
             ]),
         ];
 
@@ -163,7 +171,9 @@ class DemoSeeder extends Seeder
         ]);
         $categoryId = Category::firstOrCreate(['category_name' => $category])->id;
         foreach ($products as $product => $price) {
-            $shop->products()->create(['category_id' => $categoryId, 'product_name' => $product, 'price' => $price]);
+            $photo = 'products/demo-'.self::PHOTOS[$product].'.webp';
+            Storage::disk('public')->put($photo, File::get(public_path('img/site/'.self::PHOTOS[$product].'.webp')));
+            $shop->products()->create(['category_id' => $categoryId, 'product_name' => $product, 'price' => $price, 'image' => $photo]);
         }
 
         return $shop;

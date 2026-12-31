@@ -21,8 +21,8 @@ class CartController extends Controller
         $replaced = $cart->add($product, (int) ($data['quantity'] ?? 1));
 
         return back()->with('status', $replaced
-            ? "Your cart had items from another shop, so it was cleared. {$product->product_name} added."
-            : "{$product->product_name} added to your cart.");
+            ? __('Your cart had items from another shop, so it was cleared. :product added.', ['product' => $product->product_name])
+            : __(':product added to your cart.', ['product' => $product->product_name]));
     }
 
     public function update(Request $request, int $productId, Cart $cart): RedirectResponse
@@ -38,6 +38,6 @@ class CartController extends Controller
     {
         $cart->clear();
 
-        return redirect()->route('customer.services')->with('status', 'Your cart is now empty.');
+        return redirect()->route('customer.services')->with('status', __('Your cart is now empty.'));
     }
 }

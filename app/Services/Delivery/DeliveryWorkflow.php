@@ -335,7 +335,7 @@ class DeliveryWorkflow
             return $order;
         });
 
-        $this->notifier->send($order->customer_id, "Order {$order->order_number}: {$to->label()}",
+        $this->notifier->send($order->customer_id, "Order {$order->order_number}: {$to->englishLabel()}",
             $customerMessage, NotificationType::Order);
 
         return $order;

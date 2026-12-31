@@ -1,28 +1,28 @@
 @extends(auth()->user()->role === \App\Enums\UserRole::Customer ? 'layouts.customer' : 'layouts.dashboard')
 
-@section('title', 'Support')
+@section('title', __('Help'))
 
 @section('content')
-    <h1 class="page-title mb-1">Help &amp; support</h1>
-    <p class="page-sub mb-4">Problem with an order or your account? Send us a message; replies appear below.</p>
+    <h1 class="page-title mb-1">{{ __('Help and support') }}</h1>
+    <p class="page-sub mb-4">{{ __('Problem with an order or your account? Send us a message; replies appear below.') }}</p>
 
     <div class="row g-4">
         <div class="col-lg-5 order-lg-2">
             <form method="POST" action="{{ route('support.store') }}" class="d-card sticky-summary" novalidate>
                 @csrf
                 <div class="d-card-body">
-                    <h2 class="d-card-title mb-3"><i class="bi bi-envelope text-mdms-orange me-1"></i> New message</h2>
+                    <h2 class="d-card-title mb-3"><i class="bi bi-envelope text-mdms-orange me-1"></i> {{ __('New message') }}</h2>
                     <div class="mb-3">
-                        <label for="subject" class="form-label fw-medium">Subject</label>
+                        <label for="subject" class="form-label fw-medium">{{ __('Subject') }}</label>
                         <input id="subject" name="subject" maxlength="200" required value="{{ old('subject') }}"
-                               placeholder="e.g. My order is late" class="form-control @error('subject') is-invalid @enderror">
+                               placeholder="{{ __('e.g. My order is late') }}" class="form-control @error('subject') is-invalid @enderror">
                         @error('subject') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     @if ($orders->isNotEmpty())
                         <div class="mb-3">
-                            <label for="order_number" class="form-label fw-medium">About an order <span class="text-body-secondary fw-normal">(optional)</span></label>
+                            <label for="order_number" class="form-label fw-medium">{{ __('About an order') }} <span class="text-body-secondary fw-normal">({{ __('optional') }})</span></label>
                             <select id="order_number" name="order_number" class="form-select">
-                                <option value="">Not about a specific order</option>
+                                <option value="">{{ __('Not about a specific order') }}</option>
                                 @foreach ($orders as $no)
                                     <option value="{{ $no }}" @selected(old('order_number', request('order')) === $no)>{{ $no }}</option>
                                 @endforeach
@@ -30,12 +30,12 @@
                         </div>
                     @endif
                     <div class="mb-3">
-                        <label for="message" class="form-label fw-medium">Message</label>
+                        <label for="message" class="form-label fw-medium">{{ __('Message') }}</label>
                         <textarea id="message" name="message" rows="5" maxlength="3000" required
                                   class="form-control @error('message') is-invalid @enderror">{{ old('message') }}</textarea>
                         @error('message') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
-                    <button class="btn btn-mdms w-100" type="submit"><i class="bi bi-send me-1"></i> Send message</button>
+                    <button class="btn btn-mdms w-100" type="submit">{{ __('Send message') }}</button>
                 </div>
             </form>
         </div>
@@ -48,18 +48,18 @@
                             <span class="fw-semibold">{{ $m->subject }}</span>
                             <span class="st-badge {{ $m->status->badge() }}">{{ $m->status->label() }}</span>
                         </div>
-                        <div class="small text-body-tertiary mb-2">{{ $m->created_at->format('j M Y, H:i') }}</div>
+                        <div class="small text-body-tertiary mb-2">{{ $m->created_at->translatedFormat('j M Y, H:i') }}</div>
                         <p class="mb-0" style="white-space: pre-line">{{ $m->message }}</p>
                         @if ($m->admin_response)
                             <div class="info-strip mt-3 align-items-start">
                                 <i class="bi bi-headset mt-1"></i>
-                                <div><strong>Support team:</strong> <span style="white-space: pre-line">{{ $m->admin_response }}</span></div>
+                                <div><strong>{{ __('Support team:') }}</strong> <span style="white-space: pre-line">{{ $m->admin_response }}</span></div>
                             </div>
                         @endif
                     </div>
                 </div>
             @empty
-                <div class="d-card empty-state"><i class="bi bi-chat-square-text"></i>No messages yet.</div>
+                <div class="d-card empty-state"><i class="bi bi-chat-square-text"></i>{{ __('No messages yet.') }}</div>
             @endforelse
             {{ $messages->links() }}
         </div>

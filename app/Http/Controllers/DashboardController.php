@@ -57,6 +57,7 @@ class DashboardController extends Controller
             'services' => $services,
             'merchants' => Merchant::approved()
                 ->withCount(['products' => fn ($p) => $p->orderable()])
+                ->with('coverProduct')
                 ->orderByDesc('products_count')->orderBy('shop_name')
                 ->limit(6)->get(),
             'activeOrders' => (clone $orders)->whereNotIn('status', ['delivered', 'cancelled'])->limit(3)->get(),
