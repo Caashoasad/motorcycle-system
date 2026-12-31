@@ -4,12 +4,12 @@
         @if ($product->image)
             <img src="{{ asset('storage/'.$product->image) }}" alt="" loading="lazy">
         @else
-            <i class="bi {{ $product->merchant->shop_type->value === 'restaurant' ? 'bi-egg-fried' : 'bi-basket2' }}" aria-hidden="true"></i>
+            <i class="bi {{ $product->merchant->shop_type->icon() }}" aria-hidden="true"></i>
         @endif
     </span>
     <span class="dish-name">{{ $product->product_name }}</span>
     @if ($showShop ?? false)
-        <span class="dish-meta"><a href="{{ route('customer.merchants.show', $product->merchant) }}">{{ $product->merchant->shop_name }}</a></span>
+        <span class="dish-meta"><i class="bi bi-shop me-1" aria-hidden="true"></i><a href="{{ route('customer.merchants.show', $product->merchant) }}">{{ $product->merchant->shop_name }}</a></span>
     @elseif ($product->description)
         <span class="dish-meta">{{ \Illuminate\Support\Str::limit($product->description, 80) }}</span>
     @endif

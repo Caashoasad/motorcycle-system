@@ -162,3 +162,6 @@ Route::middleware(['auth', 'role:merchant'])->prefix('merchant')->name('merchant
     Route::patch('/orders/{order}/{action}', [Merchant\OrderController::class, 'transition'])
         ->whereIn('action', ['confirm', 'prepare', 'ready', 'reject'])->name('orders.transition');
 });
+
+// Unknown addresses go through the web middleware too, so the 404 page is in the visitor's language.
+Route::fallback(fn () => abort(404));

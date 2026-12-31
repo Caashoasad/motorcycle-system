@@ -1,33 +1,32 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Live tracking')
+@section('title', __('Live tracking'))
 
 @include('partials.map-assets')
 
 @section('content')
     <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
         <div>
-            <div class="page-eyebrow">Operations</div>
-            <h1 class="page-title">Live tracking</h1>
-            <p class="page-sub">Online drivers who shared their position in the last {{ $freshMinutes }} minutes. Refreshes every 15 seconds.</p>
+            <h1 class="page-title"><i class="bi bi-geo-alt page-ico" aria-hidden="true"></i>{{ __('Live tracking') }}</h1>
+            <p class="page-sub">{{ __('Online drivers who shared their position in the last :minutes minutes. Refreshes every 15 seconds.', ['minutes' => $freshMinutes]) }}</p>
         </div>
         <div class="ms-md-auto d-flex flex-wrap gap-2 small">
-            <span class="chip"><span class="map-pin pin-driver-free d-inline-grid" style="width:16px;height:16px;border-width:2px;font-size:8px"></span> Free</span>
-            <span class="chip"><span class="map-pin pin-driver-busy d-inline-grid" style="width:16px;height:16px;border-width:2px;font-size:8px"></span> On a job</span>
-            <span class="chip"><span class="map-pin pin-dropoff d-inline-grid" style="width:16px;height:16px;border-width:2px;font-size:8px"></span> Job destination</span>
-            <span class="chip" id="liveUpdated"><i class="bi bi-arrow-repeat"></i> Loading…</span>
+            <span class="chip"><span class="map-pin pin-driver-free d-inline-grid" style="width:16px;height:16px;border-width:2px;font-size:8px"></span> {{ __('Free') }}</span>
+            <span class="chip"><span class="map-pin pin-driver-busy d-inline-grid" style="width:16px;height:16px;border-width:2px;font-size:8px"></span> {{ __('On a job') }}</span>
+            <span class="chip"><span class="map-pin pin-dropoff d-inline-grid" style="width:16px;height:16px;border-width:2px;font-size:8px"></span> {{ __('Job destination') }}</span>
+            <span class="chip" id="liveUpdated"><i class="bi bi-arrow-repeat"></i> {{ __('Loading…') }}</span>
         </div>
     </div>
 
     <div class="row g-3">
         <div class="col-lg-8">
             <div class="d-card overflow-hidden">
-                <div id="liveMap" class="track-map track-map-lg" role="img" aria-label="Map of online drivers"></div>
+                <div id="liveMap" class="track-map track-map-lg" role="img" aria-label="{{ __('Map of online drivers') }}"></div>
             </div>
         </div>
         <div class="col-lg-4">
             <div class="d-card tracking-list" id="liveList" aria-live="polite">
-                <div class="empty-state"><i class="bi bi-hourglass-split"></i>Loading drivers…</div>
+                <div class="empty-state"><i class="bi bi-hourglass-split"></i>{{ __('Loading drivers…') }}</div>
             </div>
         </div>
     </div>
@@ -38,6 +37,10 @@
         document.addEventListener('DOMContentLoaded', function () {
             if (!window.L) return;
             var url = @json(route('admin.tracking.data'));
+            var text = {{ Js::from([
+                'free' => __('Free'), 'busy' => __('On a job'), 'to' => __('To'), 'updated' => __('Updated'), 'online' => __('Drivers online'),
+                'none' => __('No online driver has shared a location recently.'), 'offline' => __('Connection problem'),
+            ]) }};
             var map = L.map('liveMap', { scrollWheelZoom: true });
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
             var group = L.layerGroup().addTo(map), first = true, markers = {};
@@ -52,15 +55,15 @@
                 data.drivers.forEach(function (d) {
                     var busy = !!d.job;
                     var m = L.marker([d.lat, d.lng], { icon: icon(busy ? 'pin-driver-busy' : 'pin-driver-free', '<i class="bi bi-scooter"></i>'), title: d.name })
-                        .bindPopup('<strong>' + esc(d.name) + '</strong> · ' + esc(d.plate) + '<br>' + (busy
-                            ? esc(d.job.status) + ': <a href="' + esc(d.job.url) + '">' + esc(d.job.order_number) + '</a><br>To ' + esc(d.job.to)
-                            : 'Free') + '<br><small>Updated ' + esc(d.updated_human) + '</small>')
+                        .bindPopup('<strong>' + esc(d.name) + '</strong>, ' + esc(d.plate) + '<br>' + (busy
+                            ? esc(d.job.status) + ': <a href="' + esc(d.job.url) + '">' + esc(d.job.order_number) + '</a><br>' + text.to + ' ' + esc(d.job.to)
+                            : text.free) + '<br><small>' + text.updated + ' ' + esc(d.updated_human) + '</small>')
                         .addTo(group);
                     markers[d.id] = m;
                     bounds.push([d.lat, d.lng]);
                     if (busy && d.job.to_lat !== null) {
                         L.marker([d.job.to_lat, d.job.to_lng], { icon: icon('pin-dropoff', '<i class="bi bi-geo-alt-fill"></i>'), title: d.job.order_number }).addTo(group);
-                        L.polyline([[d.lat, d.lng], [d.job.to_lat, d.job.to_lng]], { color: '#14213D', weight: 2, dashArray: '6 6', opacity: .6 }).addTo(group);
+                        L.polyline([[d.lat, d.lng], [d.job.to_lat, d.job.to_lng]], { color: '#0E1F40', weight: 2, dashArray: '6 6', opacity: .6 }).addTo(group);
                     }
                 });
                 if (first) {
@@ -71,19 +74,19 @@
                 }
 
                 if (!data.drivers.length) {
-                    list.innerHTML = '<div class="empty-state"><i class="bi bi-broadcast"></i>No online driver has shared a location recently.</div>';
+                    list.innerHTML = '<div class="empty-state"><i class="bi bi-broadcast"></i>' + text.none + '</div>';
                 } else {
-                    list.innerHTML = '<div class="d-card-head pb-2"><h2 class="d-card-title">' + data.drivers.length + ' driver(s) online</h2></div>' +
+                    list.innerHTML = '<div class="d-card-head pb-2"><h2 class="d-card-title">' + text.online + ': ' + data.drivers.length + '</h2></div>' +
                         data.drivers.map(function (d) {
                             return '<button type="button" class="list-row w-100 text-start border-0 bg-transparent" data-driver="' + d.id + '">' +
                                 '<span class="list-ico"><i class="bi bi-scooter"></i></span><span class="flex-grow-1 min-w-0">' +
                                 '<span class="d-block fw-semibold text-truncate">' + esc(d.name) + '</span>' +
-                                '<span class="d-block small text-body-secondary text-truncate">' + (d.job ? esc(d.job.order_number) + ' · ' + esc(d.job.status) : 'Free') +
-                                ' · ' + esc(d.updated_human) + '</span></span>' +
-                                '<span class="st-badge ' + (d.job ? 'warning' : 'success') + '">' + (d.job ? 'Busy' : 'Free') + '</span></button>';
+                                '<span class="d-block small text-body-secondary text-truncate">' + (d.job ? esc(d.job.order_number) + ', ' + esc(d.job.status) : text.free) +
+                                ', ' + esc(d.updated_human) + '</span></span>' +
+                                '<span class="st-badge ' + (d.job ? 'warning' : 'success') + '">' + (d.job ? text.busy : text.free) + '</span></button>';
                         }).join('');
                 }
-                updated.innerHTML = '<i class="bi bi-arrow-repeat"></i> Updated ' + esc(data.generated_at);
+                updated.innerHTML = '<i class="bi bi-arrow-repeat"></i> ' + text.updated + ' ' + esc(data.generated_at);
             }
 
             list.addEventListener('click', function (e) {
@@ -95,7 +98,7 @@
                 if (document.hidden) return;
                 fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
                     .then(function (r) { return r.json(); }).then(render)
-                    .catch(function () { updated.innerHTML = '<i class="bi bi-wifi-off"></i> Connection problem'; });
+                    .catch(function () { updated.innerHTML = '<i class="bi bi-wifi-off"></i> ' + text.offline; });
             }
             poll();
             setInterval(poll, 15000);

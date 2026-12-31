@@ -4,10 +4,10 @@
         @if ($merchant->coverProduct)
             <img src="{{ asset('storage/'.$merchant->coverProduct->image) }}" alt="" loading="lazy">
         @else
-            <i class="bi {{ $merchant->shop_type->value === 'restaurant' ? 'bi-egg-fried' : 'bi-basket2' }}" aria-hidden="true"></i>
+            <i class="bi {{ $merchant->shop_type->icon() }}" aria-hidden="true"></i>
         @endif
     </span>
     <h3 class="text-truncate">{{ $merchant->shop_name }}</h3>
-    <p class="text-truncate">{{ $merchant->shop_type->label() }}, {{ trans_choice(':count item|:count items', $merchant->products_count) }}</p>
-    <p class="text-truncate">{{ $merchant->address }}</p>
+    <p class="text-truncate"><i class="bi {{ $merchant->shop_type->icon() }}" aria-hidden="true"></i>{{ $merchant->shop_type->label() }}, {{ trans_choice(':count item|:count items', $merchant->products_count) }}</p>
+    <p class="text-truncate"><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ $merchant->address }}</p>
 </a>

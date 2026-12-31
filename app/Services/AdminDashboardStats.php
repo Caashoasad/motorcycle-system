@@ -72,39 +72,39 @@ class AdminDashboardStats
 
         return [
             'drivers' => [
-                ['label' => 'Verified drivers', 'icon' => 'bi-person-badge', 'value' => $approvedDrivers,
-                    'note' => $pendingDrivers ? "{$pendingDrivers} awaiting verification" : 'All registrations reviewed'],
-                ['label' => 'Online now', 'icon' => 'bi-broadcast', 'value' => $available + $busy,
-                    'note' => "of {$approvedDrivers} verified drivers"],
-                ['label' => 'On a delivery', 'icon' => 'bi-scooter', 'value' => $activeDeliveries,
-                    'note' => 'Accepted, picked up or on the way'],
-                ['label' => 'Available', 'icon' => 'bi-check2-circle', 'value' => $available,
-                    'note' => 'Ready for dispatch'],
+                ['label' => __('Verified drivers'), 'icon' => 'bi-person-badge', 'value' => $approvedDrivers,
+                    'note' => $pendingDrivers ? __(':count awaiting verification', ['count' => $pendingDrivers]) : __('All registrations reviewed')],
+                ['label' => __('Online now'), 'icon' => 'bi-broadcast', 'value' => $available + $busy,
+                    'note' => __('of :count verified drivers', ['count' => $approvedDrivers])],
+                ['label' => __('On a delivery'), 'icon' => 'bi-scooter', 'value' => $activeDeliveries,
+                    'note' => __('Accepted, picked up or on the way')],
+                ['label' => __('Available'), 'icon' => 'bi-check2-circle', 'value' => $available,
+                    'note' => __('Ready for dispatch')],
             ],
             'business' => [
-                ['label' => 'Approved merchants', 'icon' => 'bi-shop', 'value' => (int) ($merchantCounts[ApprovalStatus::Approved->value] ?? 0),
-                    'note' => ($p = (int) ($merchantCounts[ApprovalStatus::Pending->value] ?? 0)) ? "{$p} awaiting approval" : 'All applications reviewed'],
-                ['label' => "Today's orders", 'icon' => 'bi-receipt', 'value' => $ordersToday,
-                    'trend' => $this->trend($ordersToday, $ordersYesterday), 'trendLabel' => 'vs yesterday',
-                    'note' => "{$deliveredToday} delivered"],
-                ['label' => 'Revenue this month', 'icon' => 'bi-cash-stack', 'value' => $revenueMtd, 'money' => true,
-                    'trend' => $this->trend($revenueMtd, $revenueLastMtd), 'trendLabel' => 'vs last month',
-                    'note' => 'Paid payments, month to date'],
-                ['label' => 'System revenue', 'icon' => 'bi-pie-chart', 'value' => $systemRevenueMtd, 'money' => true,
-                    'trend' => $this->trend($systemRevenueMtd, $systemRevenueLastMtd), 'trendLabel' => 'vs last month',
-                    'note' => 'Delivery fees + merchant commissions'],
-                ['label' => 'Customers', 'icon' => 'bi-people', 'value' => $customers,
-                    'trend' => $this->trend($newCustomers, $newCustomersLast), 'trendLabel' => 'new vs last month',
-                    'note' => "{$newCustomers} joined this month"],
+                ['label' => __('Approved merchants'), 'icon' => 'bi-shop', 'value' => (int) ($merchantCounts[ApprovalStatus::Approved->value] ?? 0),
+                    'note' => ($p = (int) ($merchantCounts[ApprovalStatus::Pending->value] ?? 0)) ? __(':count awaiting approval', ['count' => $p]) : __('All applications reviewed')],
+                ['label' => __("Today's orders"), 'icon' => 'bi-receipt', 'value' => $ordersToday,
+                    'trend' => $this->trend($ordersToday, $ordersYesterday), 'trendLabel' => __('vs yesterday'),
+                    'note' => __(':count delivered', ['count' => $deliveredToday])],
+                ['label' => __('Revenue this month'), 'icon' => 'bi-cash-stack', 'value' => $revenueMtd, 'money' => true,
+                    'trend' => $this->trend($revenueMtd, $revenueLastMtd), 'trendLabel' => __('vs last month'),
+                    'note' => __('Paid payments, month to date')],
+                ['label' => __('System revenue'), 'icon' => 'bi-pie-chart', 'value' => $systemRevenueMtd, 'money' => true,
+                    'trend' => $this->trend($systemRevenueMtd, $systemRevenueLastMtd), 'trendLabel' => __('vs last month'),
+                    'note' => __('Delivery fees + merchant commissions')],
+                ['label' => __('Customers'), 'icon' => 'bi-people', 'value' => $customers,
+                    'trend' => $this->trend($newCustomers, $newCustomersLast), 'trendLabel' => __('new vs last month'),
+                    'note' => __(':count joined this month', ['count' => $newCustomers])],
             ],
             'pendingDrivers' => $pendingDrivers,
             'pendingMerchants' => (int) ($merchantCounts[ApprovalStatus::Pending->value] ?? 0),
             'driverStatus' => [
                 'total' => $approvedDrivers,
                 'rows' => [
-                    ['label' => 'Available', 'value' => $available, 'tone' => 'good'],
-                    ['label' => 'Busy', 'value' => $busy, 'tone' => 'warning'],
-                    ['label' => 'Offline', 'value' => max(0, $approvedDrivers - $available - $busy), 'tone' => 'neutral'],
+                    ['label' => __('Available'), 'icon' => DriverAvailability::Available->icon(), 'value' => $available, 'tone' => 'good'],
+                    ['label' => __('Busy'), 'icon' => DriverAvailability::Busy->icon(), 'value' => $busy, 'tone' => 'warning'],
+                    ['label' => __('Offline'), 'icon' => DriverAvailability::Offline->icon(), 'value' => max(0, $approvedDrivers - $available - $busy), 'tone' => 'neutral'],
                 ],
             ],
         ];
@@ -137,8 +137,8 @@ class AdminDashboardStats
         for ($i = 0; $i < 12; $i++) {
             $month = $start->addMonths($i);
             $key = $month->format('Y-m');
-            $out['labels'][] = $month->format('M');
-            $out['months'][] = $month->format('F Y');
+            $out['labels'][] = $month->translatedFormat('M');
+            $out['months'][] = $month->translatedFormat('F Y');
             $out['revenue'][] = round((float) ($revenue[$key] ?? 0), 2);
             $out['fees'][] = round((float) ($fees[$key] ?? 0), 2);
         }
@@ -162,7 +162,7 @@ class AdminDashboardStats
             ->where('verification_status', ApprovalStatus::Pending->value)
             ->latest('created_at')->limit($limit)->get()
             ->map(fn (DriverProfile $d) => [
-                'type' => 'Driver', 'icon' => 'bi-person-badge',
+                'type' => __('Driver'), 'icon' => 'bi-person-badge',
                 'name' => $d->user?->full_name, 'detail' => $d->motorcycle_plate, 'at' => $d->created_at,
             ]);
 
@@ -170,7 +170,7 @@ class AdminDashboardStats
             ->where('status', ApprovalStatus::Pending->value)
             ->latest('created_at')->limit($limit)->get()
             ->map(fn (Merchant $m) => [
-                'type' => $m->shop_type->label(), 'icon' => 'bi-shop',
+                'type' => $m->shop_type->label(), 'icon' => $m->shop_type->icon(),
                 'name' => $m->shop_name, 'detail' => $m->owner?->full_name, 'at' => $m->created_at,
             ]);
 

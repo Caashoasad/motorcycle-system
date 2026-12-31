@@ -36,7 +36,7 @@ class ProfileController extends Controller
             'phone' => ['nullable', 'string', 'regex:/^\+?[0-9]{7,15}$/', Rule::unique('users', 'phone')->ignore($user->id)],
             'profile_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
-        ], ['phone.regex' => 'Enter a valid phone number, e.g. +252 90 123 4567.']);
+        ], ['phone.regex' => __('Enter a valid phone number, e.g. +252 90 123 4567.')]);
 
         $oldImages = [];
         foreach (['profile_image' => 'profile', 'cover_image' => 'cover'] as $field => $directory) {

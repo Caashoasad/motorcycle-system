@@ -26,15 +26,16 @@
         if (!el) return;
 
         var url = el.dataset.gpsUrl;
+        var text = JSON.parse(el.dataset.text); // page language, set by driver/partials/gps.blade.php
         var token = document.querySelector('meta[name="csrf-token"]').content;
         var last = null, lastSent = 0, sending = false;
 
         function show(cls, text) { el.className = 'gps-status ' + cls; el.textContent = text; }
 
-        if (!('geolocation' in navigator)) { show('off', 'GPS not supported on this device'); return; }
-        if (!window.isSecureContext) { show('off', 'GPS needs HTTPS (or localhost)'); return; }
+        if (!('geolocation' in navigator)) { show('off', text.unsupported); return; }
+        if (!window.isSecureContext) { show('off', text.insecure); return; }
 
-        show('wait', 'Waiting for GPS…');
+        show('wait', text.waiting);
 
         navigator.geolocation.watchPosition(function (pos) {
             var here = { lat: pos.coords.latitude, lng: pos.coords.longitude };
@@ -52,15 +53,15 @@
                     heading: pos.coords.heading, speed_kmh: pos.coords.speed != null ? pos.coords.speed * 3.6 : null
                 })
             }).then(function (r) {
-                if (r.status === 409) { show('off', 'Offline: location not shared'); return; }
+                if (r.status === 409) { show('off', text.offline); return; }
                 if (!r.ok) throw new Error(r.status);
                 last = here; lastSent = now;
-                show('on', 'Sharing location · ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+                show('on', text.sharing + ', ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
             }).catch(function () {
-                show('wait', 'Location not sent, retrying…');
+                show('wait', text.retry);
             }).finally(function () { sending = false; });
         }, function (err) {
-            show('off', err.code === 1 ? 'Location permission denied' : 'GPS unavailable');
+            show('off', err.code === 1 ? text.denied : text.unavailable);
         }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
     });
 })();

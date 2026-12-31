@@ -48,7 +48,7 @@ class SupportController extends Controller
                 Rule::requiredIf($request->input('status') === SupportStatus::Resolved->value && ! $supportMessage->admin_response),
                 'nullable', 'string', 'max:3000',
             ],
-        ], ['admin_response.required' => 'Write a reply before marking this as resolved.']);
+        ], ['admin_response.required' => __('Write a reply before marking this as resolved.')]);
 
         $supportMessage->fill(['status' => $data['status']]);
         if (! empty($data['admin_response'])) {
@@ -56,7 +56,7 @@ class SupportController extends Controller
         }
 
         if (! $supportMessage->isDirty()) {
-            return back()->with('status', 'Nothing to update.');
+            return back()->with('status', __('Nothing to update.'));
         }
 
         $replied = $supportMessage->isDirty('admin_response');
@@ -70,6 +70,6 @@ class SupportController extends Controller
         $log->log($request->user(), $replied ? 'support.reply' : 'support.status',
             "Support message #{$supportMessage->id} set to {$supportMessage->status->value}");
 
-        return back()->with('status', $replied ? 'Reply sent.' : 'Status updated.');
+        return back()->with('status', $replied ? __('Reply sent.') : __('Status updated.'));
     }
 }

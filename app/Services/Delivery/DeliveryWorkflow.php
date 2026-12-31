@@ -116,8 +116,8 @@ class DeliveryWorkflow
 
             if (! self::canAssign($order)) {
                 $this->fail($order->merchant_id && $order->status === OrderStatus::Pending
-                    ? 'The shop has not confirmed this order yet.'
-                    : 'A driver can no longer be assigned to this order ('.$delivery->delivery_status->label().').');
+                    ? __('The shop has not confirmed this order yet.')
+                    : __('A driver can no longer be assigned to this order (:status).', ['status' => $delivery->delivery_status->label()]));
             }
 
             $this->ensureDriverCanTakeJob($driver);
@@ -219,7 +219,7 @@ class DeliveryWorkflow
             $order = $delivery->order;
 
             if ($order->merchant_id && $order->status !== OrderStatus::Ready) {
-                $this->fail('The shop has not marked this order as ready yet.');
+                $this->fail(__('The shop has not marked this order as ready yet.'));
             }
 
             $delivery->update(['delivery_status' => DeliveryStatus::PickedUp, 'picked_up_at' => now()]);
@@ -352,13 +352,13 @@ class DeliveryWorkflow
         $delivery = Delivery::whereKey($delivery->id)->lockForUpdate()->with('order.merchant')->firstOrFail();
 
         if ($delivery->driver_id !== $driver->id) {
-            $this->fail('This delivery is not assigned to you.');
+            $this->fail(__('This delivery is not assigned to you.'));
         }
         if (! in_array($delivery->delivery_status, $from, true)) {
-            $this->fail('This delivery is already '.$delivery->delivery_status->label().'.');
+            $this->fail(__('This delivery is already :status.', ['status' => $delivery->delivery_status->label()]));
         }
         if ($delivery->order->status === OrderStatus::Cancelled) {
-            $this->fail('This order was cancelled.');
+            $this->fail(__('This order was cancelled.'));
         }
 
         return $delivery;
@@ -375,7 +375,7 @@ class DeliveryWorkflow
     private function ensureOrderIn(Order $order, array $allowed): void
     {
         if (! in_array($order->status, $allowed, true)) {
-            $this->fail("Order {$order->order_number} is already {$order->status->label()}.");
+            $this->fail(__('Order :order is already :status.', ['order' => $order->order_number, 'status' => $order->status->label()]));
         }
     }
 
@@ -385,13 +385,13 @@ class DeliveryWorkflow
 
         if ($driver->role !== UserRole::Driver || ! $driver->isActive() || ! $profile
             || $profile->verification_status !== ApprovalStatus::Approved) {
-            $this->fail("{$driver->full_name} is not an approved, active driver.");
+            $this->fail(__(':driver is not an approved, active driver.', ['driver' => $driver->full_name]));
         }
         if ($profile->availability !== DriverAvailability::Available) {
-            $this->fail("{$driver->full_name} is {$profile->availability->label()} and can't take a new job.");
+            $this->fail(__(':driver cannot take a new job now (:status).', ['driver' => $driver->full_name, 'status' => $profile->availability->label()]));
         }
         if (Delivery::where('driver_id', $driver->id)->whereIn('delivery_status', self::ACTIVE_DELIVERY)->exists()) {
-            $this->fail("{$driver->full_name} already has a job in progress.");
+            $this->fail(__(':driver already has a job in progress.', ['driver' => $driver->full_name]));
         }
     }
 

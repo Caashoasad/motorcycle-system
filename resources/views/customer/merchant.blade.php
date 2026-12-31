@@ -14,15 +14,15 @@
 @endphp
 
 @section('content')
-    <h1 class="page-title">{{ $merchant->shop_name }}</h1>
-    <p class="page-sub">{{ $merchant->shop_type->label() }}, {{ $merchant->address }}</p>
+    <h1 class="page-title"><i class="bi {{ $merchant->shop_type->icon() }} page-ico" aria-hidden="true"></i>{{ $merchant->shop_name }}</h1>
+    <p class="page-sub"><i class="bi bi-geo-alt me-1 text-mdms-orange" aria-hidden="true"></i>{{ $merchant->shop_type->label() }}, {{ $merchant->address }}</p>
     @if ($merchant->description)
         <p class="mt-2 mb-0">{{ $merchant->description }}</p>
     @endif
 
     @if ($otherCart)
         <div class="alert alert-warning mt-3 mb-0" role="status">
-            {{ __('Your cart has items from :shop. Adding from this shop will start a new cart.', ['shop' => $otherCart->shop_name]) }}
+            <i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i> {{ __('Your cart has items from :shop. Adding from this shop will start a new cart.', ['shop' => $otherCart->shop_name]) }}
         </div>
     @endif
 
@@ -31,11 +31,11 @@
             <form method="GET" class="search" role="search">
                 <label for="menu-q"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">{{ __('Search this menu') }}</span></label>
                 <input id="menu-q" type="search" name="q" value="{{ $q }}" placeholder="{{ __('Search this menu') }}">
-                <button class="btn btn-navy" type="submit">{{ __('Search') }}</button>
+                <button class="btn btn-navy" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i> {{ __('Search') }}</button>
             </form>
 
             @forelse ($products as $category => $items)
-                <h2 class="menu-head">{{ __($category) }}</h2>
+                <h2 class="menu-head"><i class="bi bi-tag" aria-hidden="true"></i>{{ __($category) }}</h2>
                 <div class="dishes">
                     @foreach ($items as $product)
                         @include('customer.partials.product-card', ['product' => $product->setRelation('merchant', $merchant)])
@@ -52,7 +52,7 @@
         {{-- Cart --}}
         <div class="col-lg-4">
             <div class="d-card sticky-summary">
-                <div class="d-card-head pb-2"><h2 class="d-card-title">{{ __('Your cart') }}</h2></div>
+                <div class="d-card-head pb-2"><h2 class="d-card-title"><i class="bi bi-bag" aria-hidden="true"></i>{{ __('Your cart') }}</h2></div>
                 @if ($cartLines->isEmpty())
                     <div class="empty-state pt-3"><i class="bi bi-bag" aria-hidden="true"></i>{{ __('Add items to start an order.') }}</div>
                 @else
@@ -71,11 +71,11 @@
                         </div>
                     @endforeach
                     <div class="d-card-body border-top">
-                        <dl class="totals mb-3"><div><dt>{{ __('Subtotal') }}</dt><dd class="fw-semibold">{{ $cartTotal }}</dd></div></dl>
-                        <a href="{{ route('customer.checkout') }}" class="btn btn-mdms btn-lg w-100">{{ __('Checkout') }}</a>
+                        <dl class="totals mb-3"><div><dt><i class="bi bi-bag" aria-hidden="true"></i>{{ __('Subtotal') }}</dt><dd class="fw-semibold">{{ $cartTotal }}</dd></div></dl>
+                        <a href="{{ route('customer.checkout') }}" class="btn btn-mdms btn-lg w-100"><i class="bi bi-bag-check me-1" aria-hidden="true"></i> {{ __('Checkout') }}</a>
                         <form method="POST" action="{{ route('customer.cart.clear') }}" class="mt-2">
                             @csrf @method('DELETE')
-                            <button class="btn btn-link btn-sm w-100" type="submit">{{ __('Empty cart') }}</button>
+                            <button class="btn btn-link btn-sm w-100" type="submit"><i class="bi bi-trash me-1" aria-hidden="true"></i>{{ __('Empty cart') }}</button>
                         </form>
                     </div>
                 @endif
@@ -84,6 +84,6 @@
     </div>
 
     @if ($cartLines->isNotEmpty())
-        <a href="{{ route('customer.checkout') }}" class="cart-bar d-lg-none"><span>{{ __('Checkout') }}</span><span>{{ $cartTotal }}</span></a>
+        <a href="{{ route('customer.checkout') }}" class="cart-bar d-lg-none"><span><i class="bi bi-bag-check me-2" aria-hidden="true"></i>{{ __('Checkout') }}</span><span>{{ $cartTotal }}</span></a>
     @endif
 @endsection

@@ -1,5 +1,6 @@
 @extends('errors.layout')
 
 @section('code', '404')
-@section('title', 'Page not found')
-@section('message', 'The page may have moved, or the link may be wrong.')
+@section('icon', 'bi-signpost-split')
+@section('title', __('Page not found'))
+@section('message', __('The page may have moved, or the link may be wrong.'))

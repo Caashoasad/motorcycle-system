@@ -33,4 +33,20 @@ enum OrderStatus: string
     {
         return in_array($this, [self::Delivered, self::Cancelled], true);
     }
+
+    /** Bootstrap Icons class. */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Pending => 'bi-hourglass-split',
+            self::Confirmed => 'bi-check2-circle',
+            self::Preparing => 'bi-fire',
+            self::Ready => 'bi-bag-check',
+            self::Assigned => 'bi-person-check',
+            self::PickedUp => 'bi-box-arrow-up',
+            self::OnTheWay => 'bi-scooter',
+            self::Delivered => 'bi-check2-all',
+            self::Cancelled => 'bi-x-circle',
+        };
+    }
 }

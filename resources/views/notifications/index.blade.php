@@ -5,7 +5,7 @@
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
         <div>
-            <h1 class="page-title mb-1">{{ __('Notifications') }}</h1>
+            <h1 class="page-title mb-1"><i class="bi bi-bell page-ico" aria-hidden="true"></i>{{ __('Notifications') }}</h1>
             <p class="page-sub">{{ __('Updates about your orders, deliveries and account.') }}</p>
         </div>
         <form method="POST" action="{{ route('notifications.read-all') }}">
@@ -29,7 +29,7 @@
                 @unless ($n->is_read)
                     <form method="POST" action="{{ route('notifications.read', $n) }}">
                         @csrf @method('PATCH')
-                        <button class="btn btn-sm btn-link" type="submit">{{ __('Mark read') }}</button>
+                        <button class="btn btn-sm btn-link" type="submit"><i class="bi bi-check2 me-1" aria-hidden="true"></i> {{ __('Mark read') }}</button>
                     </form>
                 @endunless
             </div>

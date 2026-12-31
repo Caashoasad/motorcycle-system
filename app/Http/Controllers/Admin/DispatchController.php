@@ -63,7 +63,7 @@ class DispatchController extends Controller
     {
         $data = $request->validate([
             'driver_id' => ['required', 'integer', Rule::exists('users', 'id')->where('role', UserRole::Driver->value)],
-        ], ['driver_id.required' => 'Choose a driver first.']);
+        ], ['driver_id.required' => __('Choose a driver first.')]);
 
         $order->load('delivery');
         abort_unless($order->delivery, 404);
@@ -76,13 +76,13 @@ class DispatchController extends Controller
             && $driver->driverProfile->district !== $order->delivery_district
         ) {
             return back()->withErrors([
-                'driver_id' => 'This driver does not work in the order delivery area.',
+                'driver_id' => __('This driver does not work in the order delivery area.'),
             ]);
         }
         $workflow->assign($order, $driver, $request->user());
 
         $logger->log($request->user(), 'dispatch.assign', "Assigned {$driver->full_name} to order {$order->order_number}");
 
-        return back()->with('status', "{$driver->full_name} assigned to {$order->order_number}. Waiting for them to accept.");
+        return back()->with('status', __(':driver assigned to :order. Waiting for them to accept.', ['driver' => $driver->full_name, 'order' => $order->order_number]));
     }
 }

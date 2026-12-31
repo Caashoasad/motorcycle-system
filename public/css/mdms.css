@@ -38,12 +38,6 @@ body {
 
 h1, h2, h3, h4, h5, h6 { color: var(--mdms-navy); font-weight: 600; letter-spacing: -.01em; }
 
-.brand-logo {
-    width: 44px; height: 44px; object-fit: cover;
-    border-radius: 10px; margin-right: .6rem;
-    border: 2px solid var(--mdms-orange);
-}
-
 .text-mdms-orange { color: var(--mdms-orange) !important; }
 
 /* ---------- Buttons ---------- */
@@ -75,5 +69,5 @@ h1, h2, h3, h4, h5, h6 { color: var(--mdms-navy); font-weight: 600; letter-spaci
 /* ---------- Error pages ---------- */
 .error-page { min-height: 100vh; display: grid; place-items: center; padding: 1.5rem; background: var(--mdms-navy); }
 .error-card { width: 100%; max-width: 480px; padding: 2.5rem 2rem; text-align: center; background: var(--mdms-card); border-radius: 20px; border-bottom: 5px solid var(--mdms-orange); }
-.error-card .brand-logo { margin-right: 0; }
-.error-code { margin: 1rem 0 .25rem; font-size: 4rem; font-weight: 700; line-height: 1; color: var(--mdms-orange); }
+.error-ico { display: block; margin: 1.5rem 0 .5rem; font-size: 4.5rem; line-height: 1; color: var(--mdms-orange); }
+.error-code { margin: 0 0 .25rem; font-weight: 600; color: var(--mdms-muted); }

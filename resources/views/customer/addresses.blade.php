@@ -5,7 +5,7 @@
 @php($form = $editing ?? null)
 
 @section('content')
-    <h1 class="page-title mb-1">{{ __('Saved addresses') }}</h1>
+    <h1 class="page-title mb-1"><i class="bi bi-geo-alt page-ico" aria-hidden="true"></i>{{ __('Saved addresses') }}</h1>
     <p class="page-sub mb-4">{{ __('Pick these at checkout instead of typing your address every time.') }}</p>
 
     <div class="row g-4">
@@ -56,22 +56,22 @@
                 @csrf
                 @if ($form) @method('PUT') @endif
                 <div class="d-card-body">
-                    <h2 class="d-card-title mb-3">{{ $form ? __('Edit address') : __('Add an address') }}</h2>
+                    <h2 class="d-card-title mb-3"><i class="bi {{ $form ? 'bi-pencil' : 'bi-plus-circle' }}" aria-hidden="true"></i>{{ $form ? __('Edit address') : __('Add an address') }}</h2>
                     <div class="mb-3">
-                        <label for="address_name" class="form-label">{{ __('Name') }}</label>
+                        <label for="address_name" class="form-label"><i class="bi bi-bookmark" aria-hidden="true"></i>{{ __('Name') }}</label>
                         <input id="address_name" name="address_name" maxlength="100" required placeholder="{{ __('Home, Office…') }}"
                                value="{{ old('address_name', $form?->address_name) }}" class="form-control @error('address_name') is-invalid @enderror">
                         @error('address_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="mb-3">
-                        <label for="full_address" class="form-label">{{ __('Full address') }}</label>
+                        <label for="full_address" class="form-label"><i class="bi bi-signpost-2" aria-hidden="true"></i>{{ __('Full address') }}</label>
                         <textarea id="full_address" name="full_address" rows="2" maxlength="500" required
                                   placeholder="{{ __('District, street, building, landmark') }}"
                                   class="form-control @error('full_address') is-invalid @enderror">{{ old('full_address', $form?->full_address) }}</textarea>
                         @error('full_address') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
                     <div class="mb-3">
-                        <label for="district" class="form-label">{{ __('Area') }}</label>
+                        <label for="district" class="form-label"><i class="bi bi-map" aria-hidden="true"></i>{{ __('Area') }}</label>
                         <select id="district" name="district" required
                                 class="form-select @error('district') is-invalid @enderror">
                             <option value="">{{ __('Choose area…') }}</option>
@@ -100,9 +100,9 @@
                     <div class="small text-body-secondary mb-3" id="loc-msg"></div>
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="checkbox" name="is_default" id="is_default" value="1" @checked(old('is_default', $form?->is_default))>
-                        <label class="form-check-label" for="is_default">{{ __('Use as my default address') }}</label>
+                        <label class="form-check-label" for="is_default"><i class="bi bi-star me-1 text-mdms-orange" aria-hidden="true"></i>{{ __('Use as my default address') }}</label>
                     </div>
-                    <button class="btn btn-mdms w-100" type="submit">{{ $form ? __('Save changes') : __('Add address') }}</button>
+                    <button class="btn btn-mdms w-100" type="submit"><i class="bi bi-check-lg me-1" aria-hidden="true"></i> {{ $form ? __('Save changes') : __('Add address') }}</button>
                     @if ($form)
                         <a href="{{ route('customer.addresses.index') }}" class="btn btn-link w-100">{{ __('Cancel') }}</a>
                     @endif

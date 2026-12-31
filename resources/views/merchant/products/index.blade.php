@@ -1,27 +1,27 @@
 @extends('layouts.dashboard')
 
-@section('title', 'Products')
+@section('title', __('Products'))
 
 @php($cur = config('mdms.currency.symbol'))
 
 @section('content')
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
         <div>
-            <h1 class="page-title mb-1">Products</h1>
-            <p class="page-sub">Your {{ $merchant->shop_type->value === 'restaurant' ? 'menu' : 'catalogue' }}. Customers only see items marked available.</p>
+            <h1 class="page-title mb-1"><i class="bi bi-box-seam page-ico" aria-hidden="true"></i>{{ __('Products') }}</h1>
+            <p class="page-sub">{{ __('Customers only see items marked available.') }}</p>
         </div>
         <div class="d-flex gap-2">
             <form method="GET" class="d-flex gap-2" role="search">
-                <input type="search" name="q" value="{{ $q }}" class="form-control" placeholder="Search products…" aria-label="Search products">
+                <input type="search" name="q" value="{{ $q }}" class="form-control" placeholder="{{ __('Search products…') }}" aria-label="{{ __('Search products') }}">
             </form>
-            <a href="{{ route('merchant.products.create') }}" class="btn btn-mdms text-nowrap"><i class="bi bi-plus-lg me-1"></i> Add product</a>
+            <a href="{{ route('merchant.products.create') }}" class="btn btn-mdms text-nowrap"><i class="bi bi-plus-lg me-1"></i> {{ __('Add product') }}</a>
         </div>
     </div>
 
     @if ($merchant->status->value !== 'approved')
         <div class="info-strip attention mb-3">
             <i class="bi bi-hourglass-split"></i>
-            <span>Your business is <strong>{{ $merchant->status->label() }}</strong>. You can prepare products now; customers see them once an admin approves your business.</span>
+            <span>{{ __('Your business is') }} <strong>{{ $merchant->status->label() }}</strong>{{ __('. You can prepare products now; customers see them once an admin approves your business.') }}</span>
         </div>
     @endif
 
@@ -29,13 +29,13 @@
         @if ($products->isEmpty())
             <div class="empty-state">
                 <i class="bi bi-box-seam"></i>
-                {{ $q !== '' ? "No products match “{$q}”." : 'No products yet.' }}
-                <a href="{{ route('merchant.products.create') }}">Add your first product</a>.
+                {{ $q !== '' ? __('No products match “:query”.', ['query' => $q]) : __('No products yet.') }}
+                <a href="{{ route('merchant.products.create') }}">{{ __('Add a product') }}</a>
             </div>
         @else
             <div class="table-responsive">
                 <table class="table d-table">
-                    <thead><tr><th>Product</th><th>Category</th><th class="num">Price</th><th>Availability</th><th class="text-end">Actions</th></tr></thead>
+                    <thead><tr><th>{{ __('Product') }}</th><th>{{ __('Category') }}</th><th class="num">{{ __('Price') }}</th><th>{{ __('Availability') }}</th><th class="text-end">{{ __('Actions') }}</th></tr></thead>
                     <tbody>
                     @foreach ($products as $p)
                         <tr>
@@ -62,17 +62,17 @@
                                     <div class="form-check form-switch m-0">
                                         <input class="form-check-input" type="checkbox" role="switch" id="avail-{{ $p->id }}"
                                                @checked($p->availability === 'available') onchange="this.form.submit()">
-                                        <label class="form-check-label small" for="avail-{{ $p->id }}">{{ ucfirst($p->availability) }}</label>
+                                        <label class="form-check-label small" for="avail-{{ $p->id }}">{{ __(ucfirst($p->availability)) }}</label>
                                     </div>
                                 </form>
                             </td>
                             <td class="text-end text-nowrap">
-                                <a href="{{ route('merchant.products.edit', $p) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i> Edit</a>
+                                <a href="{{ route('merchant.products.edit', $p) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i> {{ __('Edit') }}</a>
                                 <form method="POST" action="{{ route('merchant.products.destroy', $p) }}" class="d-inline"
-                                      data-confirm="Archive “{{ $p->product_name }}”? It disappears from your menu; past orders are kept."
+                                      data-confirm="{{ __('Archive “:name”? It disappears from your menu; past orders are kept.', ['name' => $p->product_name]) }}"
                                       onsubmit="return confirm(this.dataset.confirm)">
                                     @csrf @method('DELETE')
-                                    <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Archive {{ $p->product_name }}"><i class="bi bi-archive"></i></button>
+                                    <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="{{ __('Archive') }} {{ $p->product_name }}"><i class="bi bi-archive"></i></button>
                                 </form>
                             </td>
                         </tr>

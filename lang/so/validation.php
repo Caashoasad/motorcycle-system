@@ -1,10 +1,12 @@
 <?php
 
 /*
- * Rules used by the sign-in and customer pages. Any rule missing here falls
+ * Rules used by the site. Any rule missing here falls
  * back to the framework's English message.
  */
 return [
+    'after' => ':Attribute waa inuu ka dambeeyaa :date.',
+    'after_or_equal' => ':Attribute waa inuu la mid yahay ama ka dambeeyaa :date.',
     'accepted' => 'Waa inaad oggolaato :attribute.',
     'between' => [
         'numeric' => ':Attribute waa inuu u dhexeeyo :min iyo :max.',
@@ -12,6 +14,8 @@ return [
     ],
     'confirmed' => 'Labada fure isma laha. Mar kale qor.',
     'current_password' => 'Furaha sirta ah waa khalad.',
+    'date' => ':Attribute taariikh sax ah ma aha.',
+    'decimal' => ':Attribute kama badnaan karo laba god oo jajab ah.',
     'different' => ':Attribute waa inuu ka duwanaado :other.',
     'email' => 'Geli email sax ah.',
     'enum' => ':Attribute aad dooratay sax ma aha.',
@@ -44,6 +48,25 @@ return [
     'uploaded' => ':Attribute lama soo gelin karin. Isku day fayl ka yar.',
 
     'attributes' => [
+        'admin_response' => 'jawaabta',
+        'availability' => 'diyaarnimada',
+        'base_fee' => 'qiimaha bilowga',
+        'category_id' => 'qaybta',
+        'category_name' => 'magaca qaybta',
+        'description' => 'sharaxaadda',
+        'driver_id' => 'darawalka',
+        'effective_from' => 'wakhtiga bilowga',
+        'from' => 'taariikhda bilowga',
+        'image' => 'sawirka',
+        'min_fee' => 'qiimaha ugu yar',
+        'payment_status' => 'xaaladda lacag-bixinta',
+        'price' => 'qiimaha',
+        'price_per_km' => 'qiimaha kiilomitirka',
+        'product_name' => 'magaca alaabta',
+        'service_type' => 'adeegga',
+        'status' => 'xaaladda',
+        'to' => 'taariikhda dhammaadka',
+        'transaction_reference' => 'tixraaca lacag-dirista',
         'address' => 'cinwaanka',
         'address_name' => 'magaca cinwaanka',
         'comment' => 'faallada',

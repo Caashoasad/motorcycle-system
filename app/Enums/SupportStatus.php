@@ -22,4 +22,15 @@ enum SupportStatus: string
             self::Closed => 'secondary',
         };
     }
+
+    /** Bootstrap Icons class. */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Open => 'bi-envelope-open',
+            self::InProgress => 'bi-chat-dots',
+            self::Resolved => 'bi-check2-circle',
+            self::Closed => 'bi-lock',
+        };
+    }
 }

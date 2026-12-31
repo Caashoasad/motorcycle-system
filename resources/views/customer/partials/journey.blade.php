@@ -10,6 +10,9 @@
 <ol class="journey" aria-label="{{ __('Order progress') }}">
     @foreach ($steps as $step => $label)
         <li class="{{ in_array($step, $done, true) ? 'done' : '' }} {{ $step === end($done) ? 'now' : '' }}"
-            @if ($step === end($done)) aria-current="step" @endif>{{ $label }}</li>
+            @if ($step === end($done)) aria-current="step" @endif>
+            <span class="journey-ico"><i class="bi {{ $step === 'pending' ? 'bi-receipt' : \App\Enums\OrderStatus::from($step)->icon() }}" aria-hidden="true"></i></span>
+            <span class="journey-label">{{ $label }}</span>
+        </li>
     @endforeach
 </ol>

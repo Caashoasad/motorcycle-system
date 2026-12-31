@@ -44,19 +44,30 @@ class LocaleTest extends TestCase
         $this->post('/customer/addresses', [])->assertSessionHasErrors(['full_address' => 'Fadlan buuxi cinwaanka oo dhan.']);
     }
 
-    #[DataProvider('staffRoles')]
-    public function test_staff_areas_stay_in_english(UserRole $role): void
+    #[DataProvider('staffDashboards')]
+    public function test_staff_dashboards_follow_the_chosen_language(UserRole $role, string $url, string $somali, string $english): void
     {
         $user = User::factory()->create(['role' => $role]);
+        $this->actingAs($user);
 
-        $this->actingAs($user)->withCookie(Locale::COOKIE, 'so')->get('/notifications')
-            ->assertOk()->assertSee('<html lang="en"', false)->assertSee('Mark all as read');
+        $this->withCookie(Locale::COOKIE, 'so')->get($url)->assertOk()->assertSee('<html lang="so"', false)->assertSee($somali);
+        $this->withCookie(Locale::COOKIE, 'en')->get($url)->assertOk()->assertSee('<html lang="en"', false)->assertSee($english);
     }
 
-    /** @return array<string, array{UserRole}> */
-    public static function staffRoles(): array
+    public function test_unknown_pages_show_the_error_in_the_chosen_language(): void
     {
-        return ['admin' => [UserRole::Admin], 'driver' => [UserRole::Driver], 'merchant' => [UserRole::Merchant]];
+        $this->withCookie(Locale::COOKIE, 'so')->get('/no-such-page')->assertNotFound()->assertSee('Bogga lama helin');
+        $this->getJson('/api/no-such-page')->assertNotFound()->assertJsonStructure(['message']);
+    }
+
+    /** @return array<string, array{UserRole, string, string, string}> */
+    public static function staffDashboards(): array
+    {
+        return [
+            'admin' => [UserRole::Admin, '/admin/dashboard', 'Xaaladda darawallada', 'Driver status'],
+            'driver' => [UserRole::Driver, '/driver/dashboard', 'Fadlan la xiriir caawimaadda', 'Please contact support'],
+            'merchant' => [UserRole::Merchant, '/merchant/dashboard', 'Akoonkani ganacsi kuma diiwaangashana', 'No business profile found for this account'],
+        ];
     }
 
     #[DataProvider('savedSentences')]
@@ -72,6 +83,7 @@ class LocaleTest extends TestCase
     {
         return [
             'status label is translated too' => ['Order MD-1: Preparing', 'Dalabka MD-1: La diyaarinayo'],
+            'activity log entry' => ['Set driver #4 Ali Omar to blocked', 'Darawal #4 Ali Omar waxaa laga dhigay: La xiray'],
             'typed reason is kept' => ['Declined by the shop: Out of rice', 'Dukaanku wuu diiday: Out of rice'],
             'declined without a reason' => ['Ali declined the job. Looking for another driver.', 'Ali wuu diiday. Darawal kale ayaa la raadinayaa.'],
             'unknown text is left alone' => ['Please call first', 'Please call first'],

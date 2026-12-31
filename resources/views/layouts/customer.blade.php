@@ -46,7 +46,7 @@
         <nav class="store-nav d-none d-lg-flex" aria-label="{{ __('Main') }}">
             @foreach ($nav as [$route, $patterns, $icon, $label])
                 <a href="{{ route($route) }}" class="{{ $isOn($patterns) ? 'active' : '' }}"
-                   @if ($isOn($patterns)) aria-current="page" @endif>{{ $label }}</a>
+                   @if ($isOn($patterns)) aria-current="page" @endif><i class="bi {{ $icon }} d-none d-xl-inline" aria-hidden="true"></i>{{ $label }}</a>
             @endforeach
         </nav>
 
@@ -58,7 +58,7 @@
         </form>
 
         <div class="ms-auto ms-md-0 d-flex align-items-center gap-1">
-            <div class="d-none d-sm-block me-1">@include('partials.locale-switch', ['short' => true])</div>
+            @include('partials.locale-switch', ['short' => true])
             <a href="{{ route('customer.checkout') }}" class="store-icon position-relative"
                aria-label="{{ __('Cart') }}: {{ trans_choice(':count item|:count items', $cartCount) }}">
                 <i class="bi bi-bag"></i>
@@ -72,7 +72,7 @@
                     @if ($unread)<span class="store-badge">{{ $unread > 9 ? '9+' : $unread }}</span>@endif
                 </button>
                 <div class="dropdown-menu dropdown-menu-end shadow notif-menu">
-                    <div class="px-3 py-2 fw-semibold border-bottom">{{ __('Notifications') }}</div>
+                    <div class="px-3 py-2 fw-semibold border-bottom"><i class="bi bi-bell me-2 text-mdms-orange" aria-hidden="true"></i>{{ __('Notifications') }}</div>
                     @forelse ($latestNotifications as $n)
                         <div class="px-3 py-2 border-bottom small {{ $n->is_read ? '' : 'notif-unread' }}">
                             <div class="fw-semibold">{{ \App\Support\StoredText::translate($n->title) }}</div>
@@ -162,13 +162,13 @@
     <div class="container-xl d-flex flex-wrap justify-content-between align-items-start gap-4">
         <div>
             @include('partials.brand', ['href' => route('customer.dashboard'), 'light' => true])
-            <p class="mt-3 mb-0">{{ config('mdms.market.city') }}, {{ config('mdms.market.region') }}</p>
+            <p class="mt-3 mb-0"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ config('mdms.market.city') }}, {{ config('mdms.market.region') }}</p>
         </div>
         <nav class="d-flex flex-wrap gap-4" aria-label="{{ __('Footer') }}">
-            <a href="{{ route('customer.services') }}">{{ __('Services') }}</a>
-            <a href="{{ route('customer.orders.index') }}">{{ __('My orders') }}</a>
-            <a href="{{ route('customer.addresses.index') }}">{{ __('Saved addresses') }}</a>
-            <a href="{{ route('support.index') }}">{{ __('Help') }}</a>
+            <a href="{{ route('customer.services') }}"><i class="bi bi-grid me-2" aria-hidden="true"></i>{{ __('Services') }}</a>
+            <a href="{{ route('customer.orders.index') }}"><i class="bi bi-receipt me-2" aria-hidden="true"></i>{{ __('My orders') }}</a>
+            <a href="{{ route('customer.addresses.index') }}"><i class="bi bi-geo-alt me-2" aria-hidden="true"></i>{{ __('Saved addresses') }}</a>
+            <a href="{{ route('support.index') }}"><i class="bi bi-headset me-2" aria-hidden="true"></i>{{ __('Help') }}</a>
         </nav>
         @include('partials.locale-switch')
     </div>

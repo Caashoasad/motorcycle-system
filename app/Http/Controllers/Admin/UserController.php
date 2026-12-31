@@ -45,12 +45,12 @@ class UserController extends Controller
         $data = $request->validate(['status' => ['required', Rule::enum(UserStatus::class)]]);
 
         if ($user->is($request->user())) {
-            return back()->withErrors(['status' => 'You cannot change the status of your own account.']);
+            return back()->withErrors(['status' => __('You cannot change the status of your own account.')]);
         }
 
         $user->update(['status' => $data['status']]);
         $log->log($request->user(), 'user.status', "Set {$user->role->value} #{$user->id} {$user->full_name} to {$data['status']}");
 
-        return back()->with('status', "{$user->full_name} is now {$data['status']}.");
+        return back()->with('status', __(':name is now :status.', ['name' => $user->full_name, 'status' => mb_strtolower(UserStatus::from($data['status'])->label())]));
     }
 }

@@ -82,8 +82,8 @@ class ReportController extends Controller
         return response()->streamDownload(function () use ($from, $to) {
             $out = fopen('php://output', 'w');
             fwrite($out, "\u{FEFF}"); // Lets Excel read names as UTF-8.
-            $this->writeRow($out, ['Order', 'Placed', 'Service', 'Status', 'Customer', 'Merchant', 'Driver',
-                'Subtotal', 'Delivery fee', 'Total', 'Platform fee', 'Merchant commission', 'Payment method', 'Payment status']);
+            $this->writeRow($out, [__('Order'), __('Placed'), __('Service'), __('Status'), __('Customer'), __('Merchant'), __('Driver'),
+                __('Subtotal'), __('Delivery fee'), __('Total'), __('Platform fee'), __('Merchant commission'), __('Payment method'), __('Payment status')]);
 
             Order::with(['customer:id,full_name', 'merchant:id,shop_name', 'delivery.driver:id,full_name', 'payments'])
                 ->whereBetween('created_at', [$from, $to])
@@ -131,7 +131,7 @@ class ReportController extends Controller
             : now()->endOfDay();
 
         if ($from->greaterThan($to)) {
-            throw ValidationException::withMessages(['from' => 'The start date must be before the end date.']);
+            throw ValidationException::withMessages(['from' => __('The start date must be before the end date.')]);
         }
 
         return [$from, $to];

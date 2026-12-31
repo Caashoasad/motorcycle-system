@@ -29,11 +29,11 @@ class EnsureUserHasRole
             $request->session()->regenerateToken();
 
             return redirect()->route('login')
-                ->withErrors(['login' => 'Your account is '.$user->status->value.'. Please contact support.']);
+                ->withErrors(['login' => __('Your account is :status. Please contact support.', ['status' => __($user->status->value)])]);
         }
 
         if ($roles !== [] && ! $user->hasRole(...$roles)) {
-            abort(403, 'You do not have access to this area.');
+            abort(403, __('You do not have access to this area.'));
         }
 
         return $next($request);

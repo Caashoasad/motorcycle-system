@@ -18,4 +18,15 @@ enum OrderType: string
     {
         return in_array($this, [self::FoodOrder, self::ShoppingOrder], true);
     }
+
+    /** Bootstrap Icons class. */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::FoodOrder => 'bi-egg-fried',
+            self::ShoppingOrder => 'bi-basket',
+            self::ParcelDelivery => 'bi-box-seam',
+            self::PersonalPickup => 'bi-person-walking',
+        };
+    }
 }

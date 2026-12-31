@@ -85,6 +85,14 @@ h1, h2, h3, h4, h5, h6 { color: var(--o-heading); font-weight: 600; letter-spaci
 .lang a[aria-current] { background: var(--o-navy); color: #fff; }
 [data-bs-theme="dark"] .lang a[aria-current] { background: #2A4478; }
 
+.lang-btn { display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 10px; background: transparent; color: var(--o-heading); font-size: 1.2rem; }
+.lang-btn:hover, .lang-btn[aria-expanded="true"] { background: var(--o-mist); }
+.lang-menu { --bs-dropdown-min-width: 10rem; --bs-dropdown-link-active-bg: var(--o-mist); --bs-dropdown-link-active-color: var(--o-heading); }
+.lang-menu .dropdown-item { display: flex; align-items: center; justify-content: space-between; padding-block: .5rem; }
+.lang-menu [aria-current] { font-weight: 600; }
+.lang-menu .bi { color: var(--o-orange-text); }
+.dash-topbar .lang-btn { width: 38px; height: 38px; color: var(--d-muted); font-size: 1.1rem; }
+
 /* ---------- Speed lines from the logo ---------- */
 .streaks { position: absolute; pointer-events: none; fill: var(--o-orange); }
 
@@ -116,6 +124,15 @@ h1, h2, h3, h4, h5, h6 { color: var(--o-heading); font-weight: 600; letter-spaci
 .dish-meta a { color: inherit; }
 .dish-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: auto; padding-top: .5rem; }
 .dish-price { font-weight: 600; color: var(--o-heading); font-variant-numeric: tabular-nums; }
+
+/* ---------- Tab bar on phones ---------- */
+.store-badge { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--o-orange); color: #0E1F40; font-size: .68rem; font-weight: 700; line-height: 18px; text-align: center; }
+.store-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; display: flex; padding: .4rem .25rem calc(.4rem + env(safe-area-inset-bottom)); background: var(--o-surface); border-top: 1px solid var(--o-line); }
+.store-tabbar a, .store-tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .3rem 0; font-size: .72rem; font-weight: 500; text-decoration: none; border: 0; background: none; color: var(--o-slate); }
+.store-tabbar .bi { font-size: 1.3rem; line-height: 1.2; }
+.store-tabbar a.active { color: var(--o-heading); }
+.store-tabbar a.active .bi { color: var(--o-orange); }
+.store-tabbar .store-badge { top: -4px; right: -11px; }
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

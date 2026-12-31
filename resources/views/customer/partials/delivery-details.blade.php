@@ -9,7 +9,7 @@
 
 <div class="d-card mb-3">
     <div class="d-card-body">
-        <div class="form-section-title"><span class="step">{{ $step }}</span> {{ $heading ?? __('Delivery address') }}</div>
+        <div class="form-section-title"><span class="step">{{ $step }}</span> <i class="bi bi-geo-alt" aria-hidden="true"></i>{{ $heading ?? __('Delivery address') }}</div>
         <p class="small text-body-secondary mb-3">{{ __('Where should the driver bring it?') }}</p>
 
         @if ($addresses->isNotEmpty())
@@ -43,13 +43,13 @@
 
         <div class="js-new-address" @if ($addresses->isNotEmpty() && (string) $selectedAddress !== '') hidden @endif>
             <div class="mb-3">
-                <label for="address" class="form-label">{{ __('Full address') }} <span class="text-danger">*</span></label>
+                <label for="address" class="form-label"><i class="bi bi-signpost-2" aria-hidden="true"></i>{{ __('Full address') }} <span class="text-danger">*</span></label>
                 <textarea id="address" name="address" rows="2" maxlength="500"
                           class="form-control @error('address') is-invalid @enderror"
                           placeholder="{{ __('District, street, building, landmark') }}">{{ old('address') }}</textarea>
             </div>
             <div class="mb-3">
-                <label for="district" class="form-label">{{ __('Area') }} <span class="text-danger">*</span></label>
+                <label for="district" class="form-label"><i class="bi bi-map" aria-hidden="true"></i>{{ __('Area') }} <span class="text-danger">*</span></label>
                 <select id="district" name="district" class="form-select @error('district') is-invalid @enderror">
                     <option value="">{{ __('Choose area…') }}</option>
                     @foreach (\App\Enums\District::options() as $value => $label)
@@ -81,7 +81,7 @@
 
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" name="save_address" id="save_address" value="1" @checked(old('save_address'))>
-                <label class="form-check-label" for="save_address">{{ __('Save this address for next time') }}</label>
+                <label class="form-check-label" for="save_address"><i class="bi bi-bookmark me-1 text-mdms-orange" aria-hidden="true"></i>{{ __('Save this address for next time') }}</label>
             </div>
             <input type="text" name="address_name" value="{{ old('address_name') }}" maxlength="100"
                    class="form-control form-control-sm mt-2" placeholder="{{ __('Name it, e.g. Home or Office') }}" aria-label="{{ __('Address name') }}">
@@ -92,18 +92,18 @@
 
         <hr class="my-4">
 
-        <div class="form-section-title">{{ __('Who should the driver call?') }}</div>
+        <div class="form-section-title"><i class="bi bi-telephone" aria-hidden="true"></i>{{ __('Who should the driver call?') }}</div>
         <p class="small text-body-secondary mb-3">{{ __('The driver calls this number on arrival.') }}</p>
         <div class="row g-3">
             <div class="col-md-6">
-                <label for="contact_name" class="form-label">{{ __('Name') }} <span class="text-danger">*</span></label>
+                <label for="contact_name" class="form-label"><i class="bi bi-person" aria-hidden="true"></i>{{ __('Name') }} <span class="text-danger">*</span></label>
                 <input id="contact_name" name="contact_name" type="text" maxlength="150"
                        value="{{ old('contact_name', $user->full_name) }}" autocomplete="name"
                        class="form-control @error('contact_name') is-invalid @enderror" required>
                 @error('contact_name') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <div class="col-md-6">
-                <label for="contact_phone" class="form-label">{{ __('Phone number') }} <span class="text-danger">*</span></label>
+                <label for="contact_phone" class="form-label"><i class="bi bi-telephone" aria-hidden="true"></i>{{ __('Phone number') }} <span class="text-danger">*</span></label>
                 <input id="contact_phone" name="contact_phone" type="tel"
                        value="{{ old('contact_phone', $user->phone) }}" placeholder="+252 90 123 4567" autocomplete="tel"
                        class="form-control @error('contact_phone') is-invalid @enderror" required>

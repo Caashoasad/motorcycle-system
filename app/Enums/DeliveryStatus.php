@@ -27,4 +27,19 @@ enum DeliveryStatus: string
             self::Failed, self::Cancelled => 'danger',
         };
     }
+
+    /** Bootstrap Icons class. */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Pending => 'bi-hourglass-split',
+            self::Assigned => 'bi-person-check',
+            self::Accepted => 'bi-hand-thumbs-up',
+            self::PickedUp => 'bi-box-arrow-up',
+            self::OnTheWay => 'bi-scooter',
+            self::Delivered => 'bi-check2-all',
+            self::Failed => 'bi-exclamation-triangle',
+            self::Cancelled => 'bi-x-circle',
+        };
+    }
 }

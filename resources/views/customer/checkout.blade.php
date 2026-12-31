@@ -11,7 +11,7 @@
 @php($cur = config('mdms.currency.symbol'))
 
 @section('content')
-    <h1 class="page-title mb-4">{{ __('Checkout') }}</h1>
+    <h1 class="page-title mb-4"><i class="bi bi-bag-check page-ico" aria-hidden="true"></i>{{ __('Checkout') }}</h1>
 
     @error('cart')
         <div class="alert alert-danger">{{ $message }}</div>
@@ -28,15 +28,15 @@
             <div class="col-lg-5">
                 <div class="d-card sticky-summary">
                     <div class="d-card-head pb-2">
-                        <h2 class="d-card-title">{{ __('Your order from :shop', ['shop' => $merchant->shop_name]) }}</h2>
-                        <a href="{{ route('customer.merchants.show', $merchant) }}" class="ms-auto small">{{ __('Edit') }}</a>
+                        <h2 class="d-card-title"><i class="bi bi-receipt" aria-hidden="true"></i>{{ __('Your order from :shop', ['shop' => $merchant->shop_name]) }}</h2>
+                        <a href="{{ route('customer.merchants.show', $merchant) }}" class="ms-auto small text-nowrap"><i class="bi bi-pencil me-1" aria-hidden="true"></i>{{ __('Edit') }}</a>
                     </div>
                     @include('customer.partials.order-lines')
                     <div class="d-card-body border-top">
                         <dl class="totals mb-2">
-                            <div><dt>{{ __('Subtotal') }}</dt><dd>{{ $cur }}{{ number_format($subtotal, 2) }}</dd></div>
-                            <div><dt>{{ __('Delivery fee') }}</dt><dd>{{ __('from :price', ['price' => $cur.number_format($baseFee, 2)]) }}</dd></div>
-                            <div class="grand"><dt>{{ __('Total') }}</dt><dd>{{ __('from :price', ['price' => $cur.number_format($subtotal + $baseFee, 2)]) }}</dd></div>
+                            <div><dt><i class="bi bi-bag" aria-hidden="true"></i>{{ __('Subtotal') }}</dt><dd>{{ $cur }}{{ number_format($subtotal, 2) }}</dd></div>
+                            <div><dt><i class="bi bi-scooter" aria-hidden="true"></i>{{ __('Delivery fee') }}</dt><dd>{{ __('from :price', ['price' => $cur.number_format($baseFee, 2)]) }}</dd></div>
+                            <div class="grand"><dt><i class="bi bi-cash-stack" aria-hidden="true"></i>{{ __('Total') }}</dt><dd>{{ __('from :price', ['price' => $cur.number_format($subtotal + $baseFee, 2)]) }}</dd></div>
                         </dl>
                         <p class="small text-body-secondary mb-3">
                             @if ($isFoodOrder)
@@ -46,7 +46,7 @@
                             @endif
                             {{ __('Delivery is available within :km km.', ['km' => number_format(config('mdms.market.max_delivery_km'))]) }}
                         </p>
-                        <button type="submit" class="btn btn-mdms btn-lg w-100" @disabled(! $mockPaymentEnabled)>{{ __('Continue to payment') }}</button>
+                        <button type="submit" class="btn btn-mdms btn-lg w-100" @disabled(! $mockPaymentEnabled)><i class="bi bi-credit-card me-1" aria-hidden="true"></i> {{ __('Continue to payment') }}</button>
                     </div>
                 </div>
             </div>

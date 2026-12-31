@@ -2,8 +2,10 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Str;
+
 /**
- * Notifications and order history are saved in English when the event happens.
+ * Notifications, order history and the activity log are saved in English when the event happens.
  * This shows them in the reader's language by recognising the sentence that was
  * used and translating it. Text it doesn't know (a typed reason) is left as is.
  */
@@ -18,7 +20,18 @@ class StoredText
         'Order :order is on the way',
         'Order :order delivered',
         'Order :order could not be delivered',
+        'Order :order cancelled',
+        'Order :order is ready',
         'Order :order: :status',
+        'New order :order',
+        'New delivery job :order',
+        'Job :order reassigned',
+        'Driver declined :order',
+        'Delivery failed for :order',
+        'You are verified!',
+        'Driver verification not approved',
+        ':shop is live!',
+        'Business application not approved',
         'Driver found for :order',
         'Support replied to your message',
         'Support request updated',
@@ -35,6 +48,38 @@ class StoredText
         'The driver reported: :reason. Please contact support if you need help.',
         '":subject": open Support to read the reply.',
         '":subject" is now :status.',
+        ':count item(s) for :name. Payment received. Please confirm and prepare it.',
+        ':count item(s) for :name. Please confirm and prepare it.',
+        ':shop has your pickup ready.',
+        'This delivery was given to another driver. No action needed.',
+        'You have a new job. Open it to accept or decline.',
+        ':driver declined this job: :reason Please assign another driver.',
+        ':driver declined this job. Please assign another driver.',
+        'Delivered to the customer by :driver.',
+        'The customer cancelled this order: :reason',
+        'Your driver account has been approved. Go online from your dashboard to start receiving deliveries.',
+        'Your driver registration was not approved: :reason Please contact support to update your details.',
+        'Your driver registration was not approved. Please contact support to update your details.',
+        'Your business has been approved and is now visible to customers. Add your products to start receiving orders.',
+        ':shop was not approved: :reason Please contact support.',
+        ':shop was not approved. Please contact support.',
+        // Admin activity log
+        'Signed in with Google',
+        'Signed in',
+        'Signed out',
+        'Created category #:id :name',
+        'Updated category #:id :name',
+        'Deleted category :name',
+        'Scheduled a :type fee rule #:id',
+        'Assigned :driver to order :order',
+        'Approved driver #:id :name',
+        'Rejected driver #:id :name',
+        'Approved merchant #:id :name',
+        'Rejected merchant #:id :name',
+        'Payment #:id changed to :status',
+        'Exported orders :from to :to',
+        'Support message #:id set to :status',
+        'Set :type #:id :name to :status',
         // Order history
         'Order placed by customer',
         'Order confirmed by the shop',
@@ -49,6 +94,7 @@ class StoredText
         'Driver is on the way to you',
         'Delivered by :driver',
         ':driver could not deliver: :reason',
+        'Reason: :reason',
         // Cancellation reasons
         'Delivery failed: :reason',
         'Cancelled by customer',
@@ -66,7 +112,7 @@ class StoredText
             if (preg_match(self::pattern($sentence), $text, $matches)) {
                 $values = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
                 foreach (array_intersect_key($values, ['status' => 1, 'type' => 1]) as $key => $label) {
-                    $values[$key] = __($label);
+                    $values[$key] = __(Str::headline($label));
                 }
 
                 return __($sentence, $values);

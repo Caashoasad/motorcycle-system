@@ -24,4 +24,16 @@ enum PaymentMethod: string
             self::Other => 'Other',
         };
     }
+
+    /** Bootstrap Icons class. */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Cash => 'bi-cash',
+            self::EvcPlus => 'bi-phone',
+            self::Edahab => 'bi-phone',
+            self::Golis => 'bi-phone',
+            self::Other => 'bi-credit-card',
+        };
+    }
 }

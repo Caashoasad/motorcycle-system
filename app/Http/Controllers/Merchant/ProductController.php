@@ -55,7 +55,7 @@ class ProductController extends Controller
 
         $product = $merchant->products()->create($data);
 
-        return redirect()->route('merchant.products.index')->with('status', "“{$product->product_name}” added.");
+        return redirect()->route('merchant.products.index')->with('status', __('“:name” added.', ['name' => $product->product_name]));
     }
 
     public function edit(Request $request, Product $product): View
@@ -84,7 +84,7 @@ class ProductController extends Controller
 
         $product->update($data);
 
-        return redirect()->route('merchant.products.index')->with('status', "“{$product->product_name}” updated.");
+        return redirect()->route('merchant.products.index')->with('status', __('“:name” updated.', ['name' => $product->product_name]));
     }
 
     public function toggle(Request $request, Product $product): RedirectResponse
@@ -93,7 +93,9 @@ class ProductController extends Controller
 
         $product->update(['availability' => $product->availability === 'available' ? 'unavailable' : 'available']);
 
-        return back()->with('status', "“{$product->product_name}” is now {$product->availability}.");
+        return back()->with('status', $product->availability === 'available'
+            ? __('“:name” is now available.', ['name' => $product->product_name])
+            : __('“:name” is now unavailable.', ['name' => $product->product_name]));
     }
 
     public function destroy(Request $request, Product $product): RedirectResponse
@@ -101,12 +103,12 @@ class ProductController extends Controller
         $this->authorizeProduct($request, $product);
         $product->delete(); // soft delete (archive)
 
-        return back()->with('status', "“{$product->product_name}” archived. Past orders keep their record.");
+        return back()->with('status', __('“:name” archived. Past orders keep their record.', ['name' => $product->product_name]));
     }
 
     private function merchant(Request $request): Merchant
     {
-        return $request->user()->merchant ?? abort(404, 'No business profile for this account.');
+        return $request->user()->merchant ?? abort(404, __('No business profile for this account.'));
     }
 
     private function authorizeProduct(Request $request, Product $product): void
