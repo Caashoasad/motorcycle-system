@@ -237,6 +237,22 @@ class DeliveryWorkflowTest extends TestCase
         $this->actingAs($this->driver)->get("/driver/deliveries/{$order->delivery->id}")->assertNotFound();
     }
 
+    public function test_merchant_dashboard_counts_only_its_own_shop(): void
+    {
+        $order = $this->placeFoodOrder();
+        $rival = User::factory()->merchant()->create();
+        Merchant::create(['user_id' => $rival->id, 'shop_name' => 'Rival', 'shop_type' => 'shop', 'address' => 'Port', 'status' => 'approved']);
+
+        $this->actingAs($this->owner)->get('/merchant/dashboard')->assertOk()
+            ->assertViewHas('newOrders', 1)->assertViewHas('monthSales', 0.0)->assertSee($order->order_number);
+
+        $order->update(['status' => 'delivered', 'delivered_at' => now()]);
+        $this->get('/merchant/dashboard')->assertViewHas('newOrders', 0)->assertViewHas('monthSales', 9.0);
+
+        $this->actingAs($rival)->get('/merchant/dashboard')->assertOk()
+            ->assertViewHas('monthSales', 0.0)->assertDontSee($order->order_number);
+    }
+
     public function test_merchant_can_decline_a_new_order(): void
     {
         $order = $this->placeFoodOrder();

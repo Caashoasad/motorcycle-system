@@ -143,7 +143,7 @@
     <section class="container pb-5">
         <div class="driver-cta">
             <div class="row g-0 align-items-center">
-                <div class="col-md-5">
+                <div class="col-md-5 align-self-stretch">
                     <img src="{{ asset('img/driver.jpeg') }}" alt="Smiling delivery rider with an insulated delivery bag giving a thumbs up"
                          class="driver-cta-img" width="535" height="460" loading="lazy">
                 </div>

@@ -63,6 +63,9 @@
                             @if ($item['route'] === 'customer.checkout' && ($cartCount = app(\App\Services\Ordering\Cart::class)->count()))
                                 <span class="sb-pill sb-pill-count">{{ $cartCount }}</span>
                             @endif
+                            @if ($item['route'] === 'admin.support.index' && ($openTickets = \App\Models\SupportMessage::where('status', \App\Enums\SupportStatus::Open)->count()))
+                                <span class="sb-pill sb-pill-count" aria-label="{{ $openTickets }} open">{{ $openTickets }}</span>
+                            @endif
                         </a>
                     @else
                         <span class="sb-link disabled" aria-disabled="true"
@@ -77,7 +80,13 @@
 
         <div class="sb-user dropup">
             <button class="sb-user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                <span class="sb-avatar">{{ $initials }}</span>
+                <span class="sb-avatar">
+                    @if ($authUser->profile_image)
+                        <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($authUser->profile_image) }}" alt="">
+                    @else
+                        {{ $initials }}
+                    @endif
+                </span>
                 <span class="lh-sm text-start min-w-0">
                     <span class="d-block fw-semibold text-truncate">{{ $authUser->full_name }}</span>
                     <span class="d-block sb-user-role">{{ $authUser->role->label() }}</span>

@@ -103,7 +103,13 @@
 
             <div class="dropdown">
                 <button class="store-account" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu">
-                    <span class="store-avatar">{{ $initials }}</span>
+                    <span class="store-avatar">
+                        @if ($authUser->profile_image)
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($authUser->profile_image) }}" alt="">
+                        @else
+                            {{ $initials }}
+                        @endif
+                    </span>
                     <i class="bi bi-chevron-down small d-none d-sm-inline"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow store-account-menu">
@@ -113,7 +119,7 @@
                     </li>
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item" href="{{ route('customer.orders.index') }}"><i class="bi bi-receipt me-2"></i>My orders</a></li>
-                    <li><a class="dropdown-item" href="{{ route('customer.profile') }}"><i class="bi bi-person me-2"></i>Profile &amp; password</a></li>
+                    <li><a class="dropdown-item" href="{{ route('profile.edit') }}"><i class="bi bi-person me-2"></i>Profile &amp; password</a></li>
                     <li><a class="dropdown-item" href="{{ route('customer.addresses.index') }}"><i class="bi bi-geo-alt me-2"></i>Saved addresses</a></li>
                     <li><a class="dropdown-item" href="{{ route('notifications.index') }}"><i class="bi bi-bell me-2"></i>Notifications</a></li>
                     <li><a class="dropdown-item" href="{{ route('support.index') }}"><i class="bi bi-headset me-2"></i>Help &amp; support</a></li>
@@ -199,15 +205,15 @@
 <nav class="store-tabbar d-lg-none" aria-label="Main">
     @foreach ($nav as [$route, $patterns, $icon, $label])
         <a href="{{ route($route) }}" class="{{ $isOn($patterns) ? 'active' : '' }}" @if ($isOn($patterns)) aria-current="page" @endif>
-            <i class="bi {{ $icon }}{{ $isOn($patterns) ? '-fill' : '' }}"></i><span>{{ $label === 'My orders' ? 'Orders' : $label }}</span>
+            <i class="bi {{ $icon }}{{ $isOn($patterns) && $icon !== 'bi-receipt' ? '-fill' : '' }}"></i><span>{{ $label === 'My orders' ? 'Orders' : $label }}</span>
         </a>
     @endforeach
     <a href="{{ route('customer.checkout') }}" class="{{ request()->routeIs('customer.checkout') ? 'active' : '' }}">
         <span class="position-relative"><i class="bi bi-bag{{ request()->routeIs('customer.checkout') ? '-fill' : '' }}"></i>
             @if ($cartCount)<span class="store-badge">{{ $cartCount }}</span>@endif</span><span>Cart</span>
     </a>
-    <a href="{{ route('customer.profile') }}" class="{{ request()->routeIs('customer.profile*', 'customer.addresses.*', 'support.*', 'notifications.*') ? 'active' : '' }}">
-        <i class="bi bi-person{{ request()->routeIs('customer.profile*', 'customer.addresses.*', 'support.*', 'notifications.*') ? '-fill' : '' }}"></i><span>Account</span>
+    <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*', 'customer.profile*', 'customer.addresses.*', 'support.*', 'notifications.*') ? 'active' : '' }}">
+        <i class="bi bi-person{{ request()->routeIs('profile.*', 'customer.profile*', 'customer.addresses.*', 'support.*', 'notifications.*') ? '-fill' : '' }}"></i><span>Account</span>
     </a>
 </nav>
 

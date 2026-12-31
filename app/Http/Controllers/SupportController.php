@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\SupportStatus;
 use App\Models\SupportMessage;
+use App\Services\Notifier;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,7 +21,7 @@ class SupportController extends Controller
         return view('support.index', compact('messages', 'orders'));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, Notifier $notifier): RedirectResponse
     {
         $data = $request->validate([
             'subject' => ['required', 'string', 'max:200'],
@@ -42,6 +43,8 @@ class SupportController extends Controller
             'message' => $data['message'],
             'status' => SupportStatus::Open,
         ]);
+
+        $notifier->sendToAdmins('New support message', "{$request->user()->full_name}: {$subject}");
 
         return back()->with('status', 'Message sent. Our team will reply here.');
     }

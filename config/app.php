@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    'timezone' => env('MDMS_DISPLAY_TIMEZONE', 'Africa/Mogadishu'),
 
     /*
     |--------------------------------------------------------------------------

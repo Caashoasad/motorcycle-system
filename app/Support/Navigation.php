@@ -28,6 +28,7 @@ class Navigation
                     self::item('Drivers', 'bi-person-badge', 'admin.drivers.index'),
                     self::item('Merchants', 'bi-shop', 'admin.merchants.index'),
                     self::item('Users', 'bi-people', 'admin.users.index'),
+                    self::item('Support inbox', 'bi-headset', 'admin.support.index'),
                 ]],
                 ['title' => 'Catalog', 'items' => [
                     self::item('Categories', 'bi-tags', 'admin.categories.index'),
@@ -38,6 +39,7 @@ class Navigation
                     self::item('Reports', 'bi-bar-chart-line', 'admin.reports.index'),
                 ]],
                 ['title' => 'System', 'items' => [
+                    self::item('My profile', 'bi-person-circle', 'profile.edit'),
                     self::item('Notifications', 'bi-bell', 'notifications.index'),
                     self::item('Activity log', 'bi-journal-text', 'admin.activity.index'),
                 ]],
@@ -54,7 +56,7 @@ class Navigation
                     self::item('My orders', 'bi-receipt', 'customer.orders.index'),
                 ]],
                 ['title' => 'Account', 'items' => [
-                    self::item('Profile', 'bi-person-circle', 'customer.profile'),
+                    self::item('Profile', 'bi-person-circle', 'profile.edit'),
                     self::item('Addresses', 'bi-geo-alt', 'customer.addresses.index'),
                     self::item('Notifications', 'bi-bell', 'notifications.index'),
                     self::item('Support', 'bi-life-preserver', 'support.index'),
@@ -68,6 +70,7 @@ class Navigation
                     self::item('My deliveries', 'bi-scooter', 'driver.deliveries.index'),
                 ]],
                 ['title' => 'Account', 'items' => [
+                    self::item('My profile', 'bi-person-circle', 'profile.edit'),
                     self::item('Notifications', 'bi-bell', 'notifications.index'),
                     self::item('Support', 'bi-life-preserver', 'support.index'),
                 ]],
@@ -82,6 +85,7 @@ class Navigation
                     self::item('Orders', 'bi-receipt', 'merchant.orders.index'),
                 ]],
                 ['title' => 'Account', 'items' => [
+                    self::item('My profile', 'bi-person-circle', 'profile.edit'),
                     self::item('Notifications', 'bi-bell', 'notifications.index'),
                     self::item('Support', 'bi-life-preserver', 'support.index'),
                 ]],

@@ -21,7 +21,7 @@ use Laravel\Sanctum\HasApiTokens;
  * Uses RoutesNotifications (not Notifiable) because the `notifications` table is the
  * project's own schema, not Laravel's UUID database-notification table.
  */
-#[Fillable(['full_name', 'email', 'phone', 'password', 'role', 'profile_image', 'status'])]
+#[Fillable(['full_name', 'email', 'phone', 'password', 'role', 'profile_image', 'cover_image', 'status'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {

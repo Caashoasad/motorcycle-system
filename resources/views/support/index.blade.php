@@ -42,12 +42,11 @@
 
         <div class="col-lg-7 order-lg-1">
             @forelse ($messages as $m)
-                @php($badge = match ($m->status->value) { 'open' => 'warning', 'in_progress' => 'info', 'resolved' => 'success', default => 'secondary' })
                 <div class="d-card mb-3">
                     <div class="d-card-body">
                         <div class="d-flex justify-content-between gap-2 mb-1">
                             <span class="fw-semibold">{{ $m->subject }}</span>
-                            <span class="st-badge {{ $badge }}">{{ $m->status->label() }}</span>
+                            <span class="st-badge {{ $m->status->badge() }}">{{ $m->status->label() }}</span>
                         </div>
                         <div class="small text-body-tertiary mb-2">{{ $m->created_at->format('j M Y, H:i') }}</div>
                         <p class="mb-0" style="white-space: pre-line">{{ $m->message }}</p>

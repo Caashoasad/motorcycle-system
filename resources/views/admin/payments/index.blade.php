@@ -33,7 +33,7 @@
 
     <form method="GET" action="{{ route('admin.payments.index') }}" class="d-card p-3 mb-3" role="search">
         <div class="row g-2 align-items-end">
-            <div class="col-lg-4">
+            <div class="col-lg-3">
                 <label for="q" class="form-label small fw-medium mb-1">Search</label>
                 <input id="q" type="search" name="q" value="{{ $filters['q'] ?? '' }}" class="form-control" placeholder="Order number, customer or phone">
             </div>
@@ -55,16 +55,16 @@
                     @endforeach
                 </select>
             </div>
-            <div class="col-sm-6 col-lg-1">
+            <div class="col-sm-6 col-lg-2">
                 <label for="from" class="form-label small fw-medium mb-1">From</label>
                 <input id="from" type="date" name="from" value="{{ $filters['from'] ?? '' }}" class="form-control">
             </div>
-            <div class="col-sm-6 col-lg-1">
+            <div class="col-sm-6 col-lg-2">
                 <label for="to" class="form-label small fw-medium mb-1">To</label>
                 <input id="to" type="date" name="to" value="{{ $filters['to'] ?? '' }}" class="form-control">
             </div>
-            <div class="col-lg-2">
-                <button class="btn btn-navy w-100" type="submit"><i class="bi bi-funnel me-1"></i> Filter</button>
+            <div class="col-lg-1">
+                <button class="btn btn-navy w-100 px-1" type="submit">Filter</button>
             </div>
         </div>
     </form>
@@ -92,11 +92,11 @@
                             <td>{{ $payment->payment_method->label() }}</td>
                             <td class="small">{{ $payment->transaction_reference ?: '—' }}</td>
                             <td class="num fw-semibold">{{ $currency }}{{ number_format((float) $payment->amount, 2) }}</td>
-                            <td><span class="st-badge bg-{{ $payment->payment_status->badge() }}-subtle text-{{ $payment->payment_status->badge() }}">{{ $payment->payment_status->label() }}</span></td>
-                            <td class="small text-nowrap">{{ $payment->updated_at?->format('j M Y, H:i') }}</td>
+                            <td><span class="st-badge {{ $payment->payment_status->badge() }}">{{ $payment->payment_status->label() }}</span></td>
+                            <td class="small">{{ $payment->updated_at?->format('j M Y, H:i') }}</td>
                             <td>
                                 @if ($payment->payment_status === \App\Enums\PaymentStatus::Pending || $payment->payment_status === \App\Enums\PaymentStatus::Paid)
-                                    <form method="POST" action="{{ route('admin.payments.update', $payment) }}" class="d-flex gap-1">
+                                    <form method="POST" action="{{ route('admin.payments.update', $payment) }}" class="d-flex flex-wrap gap-1" style="width: 165px">
                                         @csrf @method('PATCH')
                                         <select name="payment_status" class="form-select form-select-sm" aria-label="New status for payment {{ $payment->id }}">
                                             @if ($payment->payment_status === \App\Enums\PaymentStatus::Pending)
@@ -106,7 +106,7 @@
                                                 <option value="refunded">Mark refunded</option>
                                             @endif
                                         </select>
-                                        <input name="transaction_reference" class="form-control form-control-sm" maxlength="150" placeholder="Reference (optional)" aria-label="Transaction reference">
+                                        <input name="transaction_reference" class="form-control form-control-sm flex-grow-1 w-auto" style="min-width: 0; flex-basis: 0" maxlength="150" placeholder="Reference" aria-label="Transaction reference (optional)">
                                         <button class="btn btn-sm btn-navy text-nowrap" type="submit">Save</button>
                                     </form>
                                 @else

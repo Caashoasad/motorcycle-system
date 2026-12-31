@@ -4,7 +4,8 @@
 @if ($orders->isEmpty())
     <div class="empty-state"><i class="bi bi-check2-circle"></i>{{ $empty }}</div>
 @else
-    <div class="table-responsive">
+    {{-- position-relative keeps the visually-hidden labels inside the scroll area on phones. --}}
+    <div class="table-responsive position-relative">
         <table class="table d-table">
             <thead>
             <tr>

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Customer;
 use App\Http\Controllers\Merchant;
 use App\Http\Controllers\Auth\RegisterController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Driver;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SupportController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +28,11 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [RegisterController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('register.store');
+
+    Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])->middleware('throttle:10,1')->name('password.update');
 });
 
 // ---------- Signed-in users ----------
@@ -34,6 +41,10 @@ Route::middleware(['auth', 'role'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'redirect'])->name('dashboard');
 
     // Shared by every role
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
+
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
     Route::patch('/notifications/{notification}/read', [NotificationController::class, 'read'])->name('notifications.read');
@@ -60,12 +71,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     Route::get('/activity', [Admin\ActivityLogController::class, 'index'])->name('activity.index');
 
+    Route::get('/support', [Admin\SupportController::class, 'index'])->name('support.index');
+    Route::patch('/support/{supportMessage}', [Admin\SupportController::class, 'update'])->name('support.update');
+
     // Finance
     Route::get('/payments', [Admin\PaymentController::class, 'index'])->name('payments.index');
     Route::patch('/payments/{payment}', [Admin\PaymentController::class, 'update'])->name('payments.update');
     Route::get('/delivery-fees', [Admin\DeliveryFeeRuleController::class, 'index'])->name('delivery-fees.index');
     Route::post('/delivery-fees', [Admin\DeliveryFeeRuleController::class, 'store'])->name('delivery-fees.store');
     Route::get('/reports', [Admin\ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [Admin\ReportController::class, 'export'])->middleware('throttle:10,1')->name('reports.export');
 
     // Orders, live tracking and dispatch
     Route::get('/orders', [Admin\OrderController::class, 'index'])->name('orders.index');
@@ -110,9 +125,9 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer
     Route::post('/orders/{order}/review', [Customer\OrderActionController::class, 'review'])->name('orders.review');
 
     // Account
-    Route::get('/profile', [Customer\ProfileController::class, 'edit'])->name('profile');
-    Route::put('/profile', [Customer\ProfileController::class, 'update'])->name('profile.update');
-    Route::put('/profile/password', [Customer\ProfileController::class, 'password'])->name('profile.password');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password');
 
     Route::get('/addresses', [Customer\AddressController::class, 'index'])->name('addresses.index');
     Route::post('/addresses', [Customer\AddressController::class, 'store'])->name('addresses.store');

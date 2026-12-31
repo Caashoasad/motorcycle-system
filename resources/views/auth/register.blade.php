@@ -3,10 +3,13 @@
 @section('title', 'Create account')
 
 @section('content')
-    <h1 class="h3 mb-1">Create your account</h1>
-    <p class="text-muted mb-4">Customers only need a name, an email and a password. We ask for your delivery address and phone number when you order.</p>
+    <div class="auth-heading">
+        <span class="auth-eyebrow"><i class="bi bi-stars"></i> Get started with MDMS</span>
+        <h1 class="h2 mb-2">Create your account</h1>
+        <p class="text-muted mb-0">Choose how you’d like to use MDMS. You can get started in just a few steps.</p>
+    </div>
 
-    <form method="POST" action="{{ route('register.store') }}" novalidate>
+    <form method="POST" action="{{ route('register.store') }}" class="auth-form" novalidate>
         @csrf
 
         {{-- Account type --}}

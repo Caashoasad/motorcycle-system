@@ -16,22 +16,36 @@
 </head>
 <body>
 <div class="auth-shell">
-    {{-- Brand panel (hidden on small screens) --}}
     <aside class="auth-aside d-none d-lg-flex">
         <a href="{{ route('home') }}" class="auth-brand">
             <img src="{{ asset('img/logo-white.jpeg') }}" alt="" class="brand-logo" width="44" height="44">
             <span>MD<span class="text-mdms-orange">MS</span></span>
         </a>
-        <div class="auth-aside-photo">
-            <img src="{{ asset('img/driver.jpeg') }}" alt="Smiling delivery rider giving a thumbs up" width="535" height="460">
+
+        <div class="auth-aside-content">
+            <div class="auth-aside-photo">
+                <img src="{{ asset('img/driver.jpeg') }}" alt="Smiling delivery rider giving a thumbs up" width="535" height="460">
+                <div class="auth-photo-badge">
+                    <span class="auth-photo-icon"><i class="bi bi-lightning-charge-fill"></i></span>
+                    <span>
+                        <strong>Made for your city</strong>
+                        <small>Food, parcels &amp; everyday errands</small>
+                    </span>
+                </div>
+            </div>
+            <div class="auth-aside-copy">
+                <span class="auth-aside-kicker">YOUR CITY, ON THE MOVE</span>
+                <h2 class="text-white mb-2">Good things are <span class="text-mdms-orange">closer</span> than you think.</h2>
+                <p class="text-white-50 mb-0">Order from local shops, send a parcel or find your next delivery gig — all in one place.</p>
+            </div>
         </div>
-        <div>
-            <h2 class="text-white mb-2">Delivery across <span class="text-mdms-orange">{{ config('mdms.market.city') }}</span>, by motorcycle.</h2>
-            <p class="text-white-50 mb-0">Food, shopping, parcels and pickups. One account for customers, drivers and merchants.</p>
+
+        <div class="auth-aside-footer">
+            <i class="bi bi-shield-check"></i>
+            <span>One account for customers, drivers &amp; merchants</span>
         </div>
     </aside>
 
-    {{-- Form panel --}}
     <main class="auth-main">
         <div class="auth-card">
             <a href="{{ route('home') }}" class="auth-brand auth-brand-dark d-lg-none mb-4">

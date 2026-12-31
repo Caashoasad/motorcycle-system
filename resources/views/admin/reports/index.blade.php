@@ -3,10 +3,15 @@
 @section('title', 'Reports')
 
 @section('content')
-    <div class="mb-4">
-        <div class="page-eyebrow">Finance</div>
-        <h1 class="page-title">Reports</h1>
-        <p class="page-sub">Order and payment summary for {{ $from->format('j M Y') }} – {{ $to->format('j M Y') }}.</p>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <div class="page-eyebrow">Finance</div>
+            <h1 class="page-title">Reports</h1>
+            <p class="page-sub">Order and payment summary for {{ $from->format('j M Y') }} – {{ $to->format('j M Y') }}.</p>
+        </div>
+        <a class="btn btn-outline-secondary" href="{{ route('admin.reports.export', ['from' => $from->toDateString(), 'to' => $to->toDateString()]) }}">
+            <i class="bi bi-download me-1"></i> Download orders (CSV)
+        </a>
     </div>
 
     <form method="GET" action="{{ route('admin.reports.index') }}" class="d-card p-3 mb-3">
@@ -28,23 +33,23 @@
     </form>
 
     <div class="row g-3 mb-3">
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-md-4 col-xl">
             <div class="d-card kpi"><div class="kpi-top"><span class="kpi-name">Orders</span><span class="kpi-ico"><i class="bi bi-receipt"></i></span></div>
                 <div class="kpi-num">{{ number_format((int) $orderTotals->count) }}</div><div class="kpi-note">Created in selected period</div></div>
         </div>
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-md-4 col-xl">
             <div class="d-card kpi"><div class="kpi-top"><span class="kpi-name">Order value</span><span class="kpi-ico"><i class="bi bi-bag-check"></i></span></div>
                 <div class="kpi-num">{{ config('mdms.currency.symbol') }}{{ number_format((float) $orderTotals->gross, 2) }}</div><div class="kpi-note">All order statuses</div></div>
         </div>
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-md-4 col-xl">
             <div class="d-card kpi"><div class="kpi-top"><span class="kpi-name">Paid payments</span><span class="kpi-ico"><i class="bi bi-cash-stack"></i></span></div>
                 <div class="kpi-num">{{ config('mdms.currency.symbol') }}{{ number_format($paidRevenue, 2) }}</div><div class="kpi-note">Payment records marked paid</div></div>
         </div>
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-md-4 col-xl">
             <div class="d-card kpi"><div class="kpi-top"><span class="kpi-name">Delivery fees</span><span class="kpi-ico"><i class="bi bi-scooter"></i></span></div>
                 <div class="kpi-num">{{ config('mdms.currency.symbol') }}{{ number_format((float) $orderTotals->fees, 2) }}</div><div class="kpi-note">Included in order totals</div></div>
         </div>
-        <div class="col-6 col-xl-3">
+        <div class="col-6 col-md-4 col-xl">
             <div class="d-card kpi"><div class="kpi-top"><span class="kpi-name">System revenue</span><span class="kpi-ico"><i class="bi bi-pie-chart"></i></span></div>
                 <div class="kpi-num">{{ config('mdms.currency.symbol') }}{{ number_format((float) $orderTotals->platform_fees + (float) $orderTotals->merchant_commissions, 2) }}</div><div class="kpi-note">Delivery cuts + merchant commissions</div></div>
         </div>
@@ -82,7 +87,7 @@
                         <tbody>
                         @foreach ($paymentStatuses as $status)
                             @if ($row = $paymentRows->get($status->value))
-                                <tr><td><span class="st-badge bg-{{ $status->badge() }}-subtle text-{{ $status->badge() }}">{{ $status->label() }}</span></td><td class="num">{{ number_format($row->count) }}</td><td class="num">{{ config('mdms.currency.symbol') }}{{ number_format((float) $row->total, 2) }}</td></tr>
+                                <tr><td><span class="st-badge {{ $status->badge() }}">{{ $status->label() }}</span></td><td class="num">{{ number_format($row->count) }}</td><td class="num">{{ config('mdms.currency.symbol') }}{{ number_format((float) $row->total, 2) }}</td></tr>
                             @endif
                         @endforeach
                         </tbody>

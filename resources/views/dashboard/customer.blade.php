@@ -217,7 +217,7 @@
                     </div>
                 </div>
                 @foreach ([
-                    ['bi-person', 'Profile & password', route('customer.profile')],
+                    ['bi-person', 'Profile & password', route('profile.edit')],
                     ['bi-geo-alt', 'Saved addresses ('.$user->addresses_count.')', route('customer.addresses.index')],
                     ['bi-headset', 'Help & support', route('support.index')],
                 ] as [$icon, $label, $href])

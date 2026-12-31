@@ -90,7 +90,23 @@ class DashboardController extends Controller
     public function merchant(Request $request): View
     {
         $user = $request->user()->load('merchant');
+        $shop = $user->merchant;
 
-        return view('dashboard.merchant', compact('user'));
+        if (! $shop) {
+            return view('dashboard.merchant', compact('user', 'shop'));
+        }
+
+        return view('dashboard.merchant', [
+            'user' => $user,
+            'shop' => $shop,
+            'newOrders' => $shop->orders()->where('status', 'pending')->count(),
+            'inKitchen' => $shop->orders()->whereIn('status', ['confirmed', 'preparing'])->count(),
+            'ordersToday' => $shop->orders()->where('created_at', '>=', today())->count(),
+            'monthSales' => (float) $shop->orders()->where('status', 'delivered')
+                ->where('delivered_at', '>=', now()->startOfMonth())->sum('subtotal'),
+            'rating' => $shop->reviews()->avg('merchant_rating'),
+            'productCount' => $shop->products()->count(),
+            'recentOrders' => $shop->orders()->with('customer:id,full_name')->latest('created_at')->latest('id')->limit(6)->get(),
+        ]);
     }
 }
