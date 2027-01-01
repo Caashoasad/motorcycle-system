@@ -208,6 +208,28 @@ class AdminManagementTest extends TestCase
         $this->assertFalse($product->fresh()->hasOptions());
     }
 
+    public function test_merchant_counts_stock_without_losing_sales_made_meanwhile(): void
+    {
+        $merchant = $this->pendingMerchant();
+        $details = ['product_name' => 'Shoes', 'price' => '20.00', 'availability' => 'available', 'sizes' => '40, 41', 'colors' => 'Madow', 'track_stock' => '1'];
+        $row = fn (string $size, $quantity, $was = null) => ['size' => $size, 'color' => 'Madow', 'quantity' => $quantity, 'was' => $was];
+
+        $this->actingAs($merchant->owner)->post(route('merchant.products.store'), $details + ['stock' => [$row('40', 10), $row('41', '')]])->assertSessionHasNoErrors();
+        $product = Product::firstOrFail();
+        $this->assertSame([10, 0], [$product->stockFor('40', 'Black'), $product->stockFor('41', 'Black')]);
+
+        // Two are sold while the merchant has the form open showing 10, then 5 are added.
+        $product->stocks()->where('size', '40')->decrement('quantity', 2);
+        $update = route('merchant.products.update', $product);
+        $this->put($update, $details + ['stock' => [$row('40', 15, 10), $row('41', 0, 0)]])->assertSessionHasNoErrors();
+        $this->assertSame(13, $product->fresh()->stockFor('40', 'Black'));
+        $this->get(route('merchant.products.index'))->assertOk()->assertSee('1 choice sold out');
+
+        $this->put($update, $details + ['stock' => [$row('40', -1, 13)]])->assertSessionHasErrors('stock.0.quantity');
+        $this->put($update, ['track_stock' => null] + $details)->assertSessionHasNoErrors();
+        $this->assertNull($product->fresh()->stockFor('40', 'Black'));
+    }
+
     public function test_merchant_can_update_own_shop_profile_without_changing_approval(): void
     {
         $merchant = $this->pendingMerchant();

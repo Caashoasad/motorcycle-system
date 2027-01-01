@@ -15,7 +15,9 @@
     @endif
     <div class="dish-foot">
         <span class="dish-price">{{ config('mdms.currency.symbol') }}{{ number_format((float) $product->price, 2) }}</span>
-        @if ($product->hasOptions())
+        @if ($product->isSoldOut())
+            <span class="sold-out">{{ __('Sold out') }}</span>
+        @elseif ($product->hasOptions())
             <a href="{{ route('customer.products.show', $product) }}" class="btn btn-sm btn-mdms" aria-label="{{ __('Choose a size or color of :product', ['product' => $product->product_name]) }}">{{ __('Choose') }}</a>
         @else
         <form method="POST" action="{{ route('customer.cart.add', $product) }}">

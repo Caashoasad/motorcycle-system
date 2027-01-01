@@ -35,7 +35,7 @@
         @else
             <div class="table-responsive">
                 <table class="table d-table">
-                    <thead><tr><th>{{ __('Product') }}</th><th>{{ __('Category') }}</th><th class="num">{{ __('Price') }}</th><th>{{ __('Availability') }}</th><th class="text-end">{{ __('Actions') }}</th></tr></thead>
+                    <thead><tr><th>{{ __('Product') }}</th><th>{{ __('Category') }}</th><th class="num">{{ __('Price') }}</th><th>{{ __('Stock') }}</th><th>{{ __('Availability') }}</th><th class="text-end">{{ __('Actions') }}</th></tr></thead>
                     <tbody>
                     @foreach ($products as $p)
                         <tr>
@@ -56,6 +56,18 @@
                             </td>
                             <td>{{ $p->category?->category_name ?? '—' }}</td>
                             <td class="num price">{{ $cur }}{{ number_format((float) $p->price, 2) }}</td>
+                            <td>
+                                @if ($p->stocks->isEmpty())
+                                    <span class="text-body-secondary">{{ __('Not counted') }}</span>
+                                @elseif ($p->isSoldOut())
+                                    <strong class="text-danger">{{ __('Sold out') }}</strong>
+                                @else
+                                    <strong>{{ $p->stocks->sum('quantity') }}</strong>
+                                    @if ($empty = $p->stocks->where('quantity', 0)->count())
+                                        <div class="small text-danger">{{ trans_choice(':count choice sold out|:count choices sold out', $empty) }}</div>
+                                    @endif
+                                @endif
+                            </td>
                             <td>
                                 <form method="POST" action="{{ route('merchant.products.toggle', $p) }}">
                                     @csrf @method('PATCH')

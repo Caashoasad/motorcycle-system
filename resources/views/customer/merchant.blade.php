@@ -60,6 +60,9 @@
                         <div class="list-row">
                             <div class="flex-grow-1 min-w-0">
                                 <a href="{{ route('customer.products.show', $line['product']) }}" class="fw-medium text-reset text-decoration-none">{{ $line['product']->product_name }}</a>
+                                @if ($line['quantity'] === $line['max'] && $line['max'] < \App\Services\Ordering\Cart::MAX_QTY)
+                                    <div class="small text-mdms-orange">{{ __('Only :count left.', ['count' => $line['max']]) }}</div>
+                                @endif
                                 @if ($line['options'])
                                     <div class="small text-body-secondary">{{ $line['options'] }}</div>
                                 @endif
@@ -69,7 +72,7 @@
                                 @csrf @method('PATCH')
                                 <button type="submit" name="quantity" value="{{ $line['quantity'] - 1 }}" aria-label="{{ __('One less :product', ['product' => $line['product']->product_name]) }}"><i class="bi {{ $line['quantity'] === 1 ? 'bi-trash' : 'bi-dash-lg' }}"></i></button>
                                 <output>{{ $line['quantity'] }}</output>
-                                <button type="submit" name="quantity" value="{{ $line['quantity'] + 1 }}" @disabled($line['quantity'] >= \App\Services\Ordering\Cart::MAX_QTY) aria-label="{{ __('One more :product', ['product' => $line['product']->product_name]) }}"><i class="bi bi-plus-lg"></i></button>
+                                <button type="submit" name="quantity" value="{{ $line['quantity'] + 1 }}" @disabled($line['quantity'] >= $line['max']) aria-label="{{ __('One more :product', ['product' => $line['product']->product_name]) }}"><i class="bi bi-plus-lg"></i></button>
                             </form>
                         </div>
                     @endforeach

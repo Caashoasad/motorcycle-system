@@ -443,6 +443,56 @@ class CustomerOrderingTest extends TestCase
         $this->assertSame(['M'], $cart->lines()->pluck('size')->all());
     }
 
+    public function test_customers_cannot_buy_more_than_is_left(): void
+    {
+        $this->suqaar->update(['sizes' => ['M', 'L']]);
+        $this->suqaar->stocks()->createMany([['size' => 'M', 'quantity' => 3], ['size' => 'L', 'quantity' => 0]]);
+        $add = route('customer.cart.add', $this->suqaar);
+        $cart = app(\App\Services\Ordering\Cart::class);
+
+        $this->actingAs($this->customer)->post($add, ['size' => 'L'])->assertSessionHasErrors('workflow');
+        $this->post($add, ['size' => 'M', 'quantity' => 2])->assertSessionHasNoErrors();
+        $this->post($add, ['size' => 'M', 'quantity' => 2])->assertSessionHasErrors('workflow');
+        $this->assertSame(2, $cart->count());
+
+        // Someone else buys two first, so the cart goes down to what is left.
+        $this->suqaar->stocks()->where('size', 'M')->update(['quantity' => 1]);
+        $this->assertSame([1], $cart->lines()->pluck('quantity')->all());
+
+        $this->suqaar->stocks()->update(['quantity' => 0]);
+        $this->assertTrue($cart->lines()->isEmpty());
+        $this->get(route('customer.products.show', $this->suqaar))->assertOk()->assertSee('Sold out')->assertDontSee('id="buy-form"', false);
+    }
+
+    public function test_stock_goes_down_with_an_order_and_back_up_once_when_cancelled(): void
+    {
+        $this->suqaar->stocks()->create(['quantity' => 5]);
+        $left = fn () => $this->suqaar->stocks()->value('quantity');
+
+        $this->actingAs($this->customer)->post(route('customer.cart.add', $this->suqaar), ['quantity' => 2]);
+        $this->post('/customer/checkout', $this->checkoutPayload());
+        $this->get(route('customer.checkout.payment'))->assertOk();
+        $this->assertSame(5, $left());
+        $this->post(route('customer.checkout.test-payment'))->assertSessionHasNoErrors();
+        $this->assertSame(3, $left());
+
+        $order = Order::firstOrFail();
+        $this->patch(route('customer.orders.cancel', $order))->assertSessionHasNoErrors();
+        $this->patch(route('customer.orders.cancel', $order))->assertSessionHasErrors('cancel');
+        $this->assertSame(5, $left());
+    }
+
+    public function test_an_order_is_refused_when_the_last_item_sells_during_payment(): void
+    {
+        $this->suqaar->stocks()->create(['quantity' => 1]);
+        $line = ['key' => $this->suqaar->id, 'product' => $this->suqaar, 'size' => null, 'color' => null, 'quantity' => 1];
+        $stock = app(\App\Services\Ordering\StockKeeper::class);
+
+        $this->assertSame([$this->suqaar->id], $stock->take(collect([$line])));
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $stock->take(collect([$line]));
+    }
+
     public function test_cart_drops_a_size_the_shop_stopped_selling(): void
     {
         $this->suqaar->update(['sizes' => ['M', 'L']]);

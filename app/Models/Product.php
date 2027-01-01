@@ -48,6 +48,12 @@ class Product extends Model
         return $this->hasMany(ProductImage::class)->orderBy('id');
     }
 
+    /** What is left of each size/color; empty when the shop does not count this product. */
+    public function stocks(): HasMany
+    {
+        return $this->hasMany(ProductStock::class);
+    }
+
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
@@ -70,6 +76,38 @@ class Product extends Model
     {
         return ($this->sizes ? in_array($size, $this->sizes, true) : $size === null)
             && ($this->colors ? in_array($color, $this->colors, true) : $color === null);
+    }
+
+    /**
+     * Every size/color combination sold, with '' where there is no such choice.
+     *
+     * @return list<array{string, string}>
+     */
+    public function choices(): array
+    {
+        return collect($this->sizes ?: [''])->crossJoin($this->colors ?: [''])->all();
+    }
+
+    /** How many are left of this choice, or null when the shop does not count this product. */
+    public function stockFor(?string $size, ?string $color): ?int
+    {
+        if ($this->stocks->isEmpty()) {
+            return null;
+        }
+
+        return $this->stocks->first(fn (ProductStock $stock) => $stock->isFor($size, $color))?->quantity ?? 0;
+    }
+
+    public function isSoldOut(): bool
+    {
+        return $this->stocks->isNotEmpty() && $this->stocks->sum('quantity') === 0;
+    }
+
+    /** Leaves out products that are counted and have nothing left. */
+    public function scopeInStock(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $b) => $b->whereDoesntHave('stocks')
+            ->orWhereHas('stocks', fn (Builder $stock) => $stock->where('quantity', '>', 0)));
     }
 
     /** Products a customer can put in the cart right now. */

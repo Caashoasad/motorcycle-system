@@ -61,7 +61,7 @@ class OrderController extends Controller
         // Customers only ever see their own orders (404, not 403, so ids can't be probed).
         abort_unless($order->customer_id === $request->user()->id, 404);
 
-        $order->load(['items.product.category:id,category_name', 'merchant', 'delivery.driver:id,full_name,phone', 'payments', 'statusHistory', 'review']);
+        $order->load(['items.product.category:id,category_name', 'items.product.stocks', 'merchant', 'delivery.driver:id,full_name,phone', 'payments', 'statusHistory', 'review']);
 
         return view('customer.orders.show', compact('order'));
     }

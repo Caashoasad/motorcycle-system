@@ -8,6 +8,7 @@ use App\Services\Ordering\Cart;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class CartController extends Controller
 {
@@ -26,7 +27,12 @@ class CartController extends Controller
             'color' => __('Choose a color.'),
         ]);
 
-        $replaced = $cart->add($product, (int) ($data['quantity'] ?? 1), $data['size'] ?? null, $data['color'] ?? null);
+        $quantity = (int) ($data['quantity'] ?? 1);
+        $size = $data['size'] ?? null;
+        $color = $data['color'] ?? null;
+        $this->ensureInStock($product, $size, $color, $quantity, $cart);
+
+        $replaced = $cart->add($product, $quantity, $size, $color);
 
         $response = $request->boolean('buy_now') ? redirect()->route('customer.checkout') : back();
 
@@ -42,6 +48,23 @@ class CartController extends Controller
         $cart->update($line, (int) $data['quantity']);
 
         return back();
+    }
+
+    /** @throws ValidationException */
+    private function ensureInStock(Product $product, ?string $size, ?string $color, int $quantity, Cart $cart): void
+    {
+        $left = $product->stockFor($size, $color);
+        $inCart = $cart->quantityOfChoice($product, $size, $color);
+
+        if ($left === null || $quantity + $inCart <= $left) {
+            return;
+        }
+
+        throw ValidationException::withMessages(['workflow' => match (true) {
+            $left === 0 => __(':product is sold out.', ['product' => $product->product_name]),
+            $inCart > 0 => __('Only :count left, and your cart already has :cart.', ['count' => $left, 'cart' => $inCart]),
+            default => __('Only :count left.', ['count' => $left]),
+        }]);
     }
 
     public function clear(Cart $cart): RedirectResponse

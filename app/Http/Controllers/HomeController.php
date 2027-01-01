@@ -27,7 +27,7 @@ class HomeController extends Controller
             $rules = collect(OrderType::cases())
                 ->mapWithKeys(fn (OrderType $type) => [$type->value => DeliveryFeeRule::currentFor($type)]);
 
-            $products = Product::orderable()
+            $products = Product::orderable()->inStock()
                 ->whereNotNull('image')
                 ->whereHas('merchant', fn (Builder $merchant) => $merchant->approved())
                 ->with('merchant:id,shop_name')

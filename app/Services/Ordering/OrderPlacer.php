@@ -28,6 +28,7 @@ class OrderPlacer
     public function __construct(
         private readonly DeliveryFeeCalculator $fees,
         private readonly Notifier $notifier,
+        private readonly StockKeeper $stock,
     ) {}
 
     /**
@@ -74,6 +75,8 @@ class OrderPlacer
         $type = $merchant->shop_type->value === 'restaurant' ? OrderType::FoodOrder : OrderType::ShoppingOrder;
 
         $order = DB::transaction(function () use ($customer, $merchant, $lines, $data, $type, $summary, $transactionReference) {
+            $taken = $this->stock->take($lines);
+
             $order = $this->createOrder($customer, [
                 'merchant_id' => $merchant->id,
                 'order_type' => $type,
@@ -100,6 +103,7 @@ class OrderPlacer
                 'product_name' => $line['product']->product_name,
                 'size' => $line['size'],
                 'color' => $line['color'],
+                'stock_taken' => in_array($line['key'], $taken, true),
                 'quantity' => $line['quantity'],
                 'unit_price' => $line['product']->price,
                 'subtotal' => $line['line_total'],

@@ -52,7 +52,26 @@ class Cart
         return $this->quantities() === [];
     }
 
-    /** Adds a product. Returns true when this replaced a cart from another merchant. */
+    /** How many of exactly this choice are in the cart. */
+    public function quantityOfChoice(Product $product, ?string $size, ?string $color): int
+    {
+        return $this->quantities()[$this->key($product, $size, $color)] ?? 0;
+    }
+
+    private function key(Product $product, ?string $size, ?string $color): int|string
+    {
+        return $size === null && $color === null
+            ? $product->id
+            : $product->id.'-'.substr(hash('sha256', json_encode([$size, $color])), 0, 12);
+    }
+
+    /** The most of this choice one order can have. */
+    private function limit(Product $product, ?string $size, ?string $color): int
+    {
+        return min(self::MAX_QTY, $product->stockFor($size, $color) ?? self::MAX_QTY);
+    }
+
+    /** Adds a product, up to what is in stock. Returns true when this replaced a cart from another merchant. */
     public function add(Product $product, int $qty = 1, ?string $size = null, ?string $color = null): bool
     {
         $replaced = false;
@@ -63,10 +82,8 @@ class Cart
         }
 
         $items = $this->quantities();
-        $key = $size === null && $color === null
-            ? $product->id
-            : $product->id.'-'.substr(hash('sha256', json_encode([$size, $color])), 0, 12);
-        $items[$key] = min(self::MAX_QTY, ($items[$key] ?? 0) + max(1, $qty));
+        $key = $this->key($product, $size, $color);
+        $items[$key] = min($this->limit($product, $size, $color), ($items[$key] ?? 0) + max(1, $qty));
 
         $this->session->put(self::KEY, [
             'merchant_id' => $product->merchant_id,
@@ -108,10 +125,10 @@ class Cart
 
     /**
      * Cart lines priced from the database. Products that were removed, archived or
-     * made unavailable since being added, and sizes or colors no longer offered, are
-     * dropped from the session cart.
+     * made unavailable since being added, and sizes or colors no longer offered or sold
+     * out, are dropped from the session cart. Quantities are lowered to what is left.
      *
-     * @return Collection<int, array{key: int|string, product: Product, size: ?string, color: ?string, options: ?string, quantity: int, line_total: float}>
+     * @return Collection<int, array{key: int|string, product: Product, size: ?string, color: ?string, options: ?string, quantity: int, max: int, line_total: float}>
      */
     public function lines(): Collection
     {
@@ -121,6 +138,7 @@ class Cart
         }
 
         $products = Product::orderable()
+            ->with('stocks')
             ->where('merchant_id', $this->merchantId())
             ->whereIn('id', array_map('intval', array_keys($quantities)))
             ->get()
@@ -133,9 +151,13 @@ class Cart
             $size = $choices[$key]['size'] ?? null;
             $color = $choices[$key]['color'] ?? null;
 
-            if (! $product?->offers($size, $color)) {
-                $this->update($key, 0);
+            $max = $product?->offers($size, $color) ? $this->limit($product, $size, $color) : 0;
 
+            if ($quantity > $max) {
+                $quantity = $max;
+                $this->update($key, $quantity);
+            }
+            if ($quantity === 0) {
                 continue;
             }
 
@@ -146,6 +168,7 @@ class Cart
                 'color' => $color,
                 'options' => ProductOptions::label($size, $color),
                 'quantity' => $quantity,
+                'max' => $max,
                 'line_total' => round((float) $product->price * $quantity, 2),
             ]);
         }

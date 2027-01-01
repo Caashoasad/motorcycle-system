@@ -1095,5 +1095,17 @@
     "Purple": "Basali",
     "Gold": "Dahabi",
     "The time to cancel this order has passed. Please contact support.": "Waqtigii dalabkan la joojin karay wuu dhammaaday. Fadlan la xiriir caawimaadda.",
-    "Time left to cancel:": "Waqtiga kuu haray ee aad ku joojin karto:"
+    "Time left to cancel:": "Waqtiga kuu haray ee aad ku joojin karto:",
+    "Stock": "Kaydka",
+    "Sold out": "Way dhammaatay",
+    "Not counted": "Lama tiriyo",
+    ":count choice sold out|:count choices sold out": ":count nooc ayaa dhammaaday|:count nooc ayaa dhammaaday",
+    "Count what is left": "Tiri inta haray",
+    "The number goes down with every order, and customers cannot buy what has run out. Leave off for food you make to order.": "Tiradu way yaraanaysaa dalab kasta, macaamiishuna ma iibsan karaan wixii dhammaaday. Ka dami cuntada markii la dalbado la kariyo.",
+    "How many are left": "Inta haray",
+    "Only :count left.": ":count keliya ayaa haray.",
+    "Only :count left, and your cart already has :cart.": ":count keliya ayaa haray, dambiishaaduna waxay hore u haysaa :cart.",
+    ":product is sold out.": ":product way dhammaatay.",
+    "This choice is sold out. Try another.": "Noocani wuu dhammaaday. Mid kale isku day.",
+    ":product has just sold out or has fewer left than you chose. Check your cart.": ":product hadda ayay dhammaatay ama inta haray way ka yar tahay intaad dooratay. Fiiri dambiishaada."
 }

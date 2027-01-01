@@ -79,7 +79,7 @@ class ServiceController extends Controller
             ->withQueryString();
 
         $products = $q === '' ? collect() : Product::orderable()
-            ->with(['merchant:id,shop_name,shop_type', 'category:id,category_name'])
+            ->with(['merchant:id,shop_name,shop_type', 'category:id,category_name', 'stocks'])
             ->whereHas('merchant', fn (Builder $m) => $m->approved()->when($type, fn (Builder $b) => $b->where('shop_type', $type)))
             ->where(fn (Builder $w) => $w->where('product_name', 'like', $like)->orWhere('description', 'like', $like))
             ->orderBy('product_name')
@@ -98,7 +98,7 @@ class ServiceController extends Controller
 
         $products = $merchant->products()
             ->orderable()
-            ->with('category:id,category_name')
+            ->with(['category:id,category_name', 'stocks'])
             ->when($q !== '', fn (Builder $b) => $b->where(fn (Builder $w) => $w
                 ->where('product_name', 'like', $like)->orWhere('description', 'like', $like)))
             ->orderBy('product_name')
@@ -116,7 +116,7 @@ class ServiceController extends Controller
 
     public function product(Product $product, Cart $cart, DeliveryFeeCalculator $fees): View
     {
-        $product->load(['merchant', 'category:id,category_name']);
+        $product->load(['merchant', 'category:id,category_name', 'stocks']);
         $merchant = $product->merchant;
         abort_unless($product->is_active && $merchant->status->value === 'approved', 404);
 
@@ -130,7 +130,7 @@ class ServiceController extends Controller
             'baseFee' => $fees->quote($type, null, null, null, null)['fee'],
             'inCart' => $cart->quantityOf($product),
             'otherCart' => $cart->merchantId() !== null && $cart->merchantId() !== $merchant->id ? $cart->merchant() : null,
-            'others' => $merchant->products()->orderable()->whereKeyNot($product->id)
+            'others' => $merchant->products()->orderable()->inStock()->with('stocks')->whereKeyNot($product->id)
                 ->orderByRaw('category_id = ? desc', [$product->category_id])->orderBy('product_name')->limit(4)->get(),
         ]);
     }

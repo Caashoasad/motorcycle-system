@@ -256,10 +256,14 @@ class DeliveryWorkflowTest extends TestCase
     public function test_merchant_can_decline_a_new_order(): void
     {
         $order = $this->placeFoodOrder();
+        $item = $order->items()->firstOrFail();
+        $item->update(['stock_taken' => true]);
+        $item->product->stocks()->create(['quantity' => 1]);
 
         $this->step($this->owner, "/merchant/orders/{$order->id}/reject")->assertSessionHasErrors('reason');
         $this->actingAs($this->owner)->patch("/merchant/orders/{$order->id}/reject", ['reason' => 'Sold out'])->assertSessionHasNoErrors();
 
+        $this->assertSame(1 + $item->quantity, $item->product->stocks()->value('quantity'));
         $this->assertSame('cancelled', $order->fresh()->status->value);
         $this->assertSame('cancelled', $order->delivery->fresh()->delivery_status->value);
         $this->assertTrue(AppNotification::where('user_id', $this->customer->id)->where('message', 'like', '%Sold out%')->exists());

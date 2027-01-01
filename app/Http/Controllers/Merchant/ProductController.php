@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Merchant;
 use App\Models\Product;
+use App\Services\Ordering\StockKeeper;
 use App\Support\ProductOptions;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,7 +28,7 @@ class ProductController extends Controller
         $like = '%'.addcslashes($q, '%_\\').'%';
 
         $products = $merchant->products()
-            ->with('category:id,category_name')
+            ->with(['category:id,category_name', 'stocks'])
             ->when($q !== '', fn (Builder $b) => $b->where('product_name', 'like', $like))
             ->orderBy('product_name')
             ->paginate(20)
@@ -46,7 +47,7 @@ class ProductController extends Controller
         ]);
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, StockKeeper $stock): RedirectResponse
     {
         $merchant = $this->merchant($request);
         $data = $this->validated($request);
@@ -57,6 +58,7 @@ class ProductController extends Controller
 
         $product = $merchant->products()->create($data);
         $this->addPhotos($request, $product);
+        $stock->save($product, $request->boolean('track_stock'), $request->input('stock', []));
 
         return redirect()->route('merchant.products.index')->with('status', __('“:name” added.', ['name' => $product->product_name]));
     }
@@ -73,7 +75,7 @@ class ProductController extends Controller
         ]);
     }
 
-    public function update(Request $request, Product $product): RedirectResponse
+    public function update(Request $request, Product $product, StockKeeper $stock): RedirectResponse
     {
         $this->authorizeProduct($request, $product);
         $data = $this->validated($request, $product);
@@ -89,6 +91,7 @@ class ProductController extends Controller
         $product->update($data);
         $this->removePhotos($request, $product);
         $this->addPhotos($request, $product);
+        $stock->save($product, $request->boolean('track_stock'), $request->input('stock', []));
 
         return redirect()->route('merchant.products.index')->with('status', __('“:name” updated.', ['name' => $product->product_name]));
     }
@@ -150,6 +153,13 @@ class ProductController extends Controller
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'sizes' => ['nullable', 'string', 'max:600', ProductOptions::rule()],
             'colors' => ['nullable', 'string', 'max:600', ProductOptions::rule()],
+            'track_stock' => ['nullable', 'boolean'],
+            'stock' => ['array', 'max:'.ProductOptions::MAX_VALUES ** 2],
+            'stock.*' => ['array'],
+            'stock.*.size' => ['nullable', 'string', 'max:'.ProductOptions::MAX_LENGTH],
+            'stock.*.color' => ['nullable', 'string', 'max:'.ProductOptions::MAX_LENGTH],
+            'stock.*.quantity' => ['nullable', 'integer', 'min:0', 'max:99999'],
+            'stock.*.was' => ['nullable', 'integer'],
             'photos' => ['nullable', 'array', 'max:'.max(0, Product::MAX_EXTRA_PHOTOS - $kept)],
             'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_photos' => ['nullable', 'array'],
@@ -158,7 +168,7 @@ class ProductController extends Controller
             'photos.max' => __('A product can have up to :count extra photos.', ['count' => Product::MAX_EXTRA_PHOTOS]),
         ]);
 
-        unset($data['image'], $data['photos'], $data['remove_photos']);
+        unset($data['image'], $data['photos'], $data['remove_photos'], $data['track_stock'], $data['stock']);
         $data['is_active'] = true;
         $data['sizes'] = ProductOptions::parse($data['sizes'] ?? null);
         $data['colors'] = ProductOptions::parseColors($data['colors'] ?? null);

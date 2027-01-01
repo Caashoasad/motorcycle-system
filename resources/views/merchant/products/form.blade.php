@@ -87,6 +87,19 @@
                             </div>
                     </div>
                 </div>
+
+                <div class="d-card mt-4">
+                    <div class="d-card-body">
+                        <h2 class="d-card-title"><i class="bi bi-boxes" aria-hidden="true"></i>{{ __('Stock') }}</h2>
+                        <div class="form-check form-switch mt-2">
+                            <input class="form-check-input" type="checkbox" role="switch" id="track_stock" name="track_stock" value="1" @checked($errors->any() ? old('track_stock') : $product->stocks->isNotEmpty())>
+                            <label class="form-check-label" for="track_stock">{{ __('Count what is left') }}</label>
+                        </div>
+                        <p class="form-text mb-0">{{ __('The number goes down with every order, and customers cannot buy what has run out. Leave off for food you make to order.') }}</p>
+                        <div class="stock-grid" id="stock-grid" hidden></div>
+                        @error('stock.*') <div class="text-danger small mt-2">{{ $message }}</div> @enderror
+                    </div>
+                </div>
             </div>
 
             <div class="col-lg-4">
@@ -137,8 +150,73 @@
     </form>
 @endsection
 
+@php
+    $stockRows = $errors->any()
+        ? array_values((array) old('stock', []))
+        : $product->stocks->map(fn ($stock) => [
+            'size' => $stock->size, 'color' => $stock->color === '' ? '' : __($stock->color),
+            'quantity' => $stock->quantity, 'was' => $stock->quantity,
+        ])->all();
+@endphp
+
 @push('scripts')
     <script>
+        /* One number per size and color, rebuilt as the merchant changes the lists above. */
+        (function () {
+            var toggle = document.getElementById('track_stock');
+            var grid = document.getElementById('stock-grid');
+            var sizes = document.getElementById('sizes');
+            var colors = document.getElementById('colors');
+            var known = {};
+
+            function key(size, color) { return (size + '|' + color).toLowerCase(); }
+            function list(input) {
+                var seen = {};
+                var values = input.value.split(',').map(function (v) { return v.trim().replace(/\s+/g, ' '); }).filter(function (v) {
+                    var repeated = seen[v.toLowerCase()];
+                    seen[v.toLowerCase()] = true;
+                    return v && !repeated;
+                });
+                return values.length ? values : [''];
+            }
+            function field(type, index, name, value) {
+                var input = document.createElement('input');
+                input.type = type;
+                input.name = 'stock[' + index + '][' + name + ']';
+                input.value = value ?? '';
+                return input;
+            }
+            function paint() {
+                grid.hidden = !toggle.checked;
+                grid.replaceChildren();
+                if (!toggle.checked) { return; }
+                var index = 0;
+                list(colors).forEach(function (color) {
+                    list(sizes).forEach(function (size) {
+                        var row = known[key(size, color)] ??= { quantity: '', was: '' };
+                        var label = document.createElement('label');
+                        var text = document.createElement('span');
+                        var number = field('number', index, 'quantity', row.quantity);
+                        text.textContent = [color, size].filter(Boolean).join(', ') || @json(__('How many are left'));
+                        number.min = 0;
+                        number.max = 99999;
+                        number.placeholder = '0';
+                        number.inputMode = 'numeric';
+                        number.className = 'form-control';
+                        number.addEventListener('input', function () { row.quantity = number.value; });
+                        label.append(text, number, field('hidden', index, 'size', size), field('hidden', index, 'color', color), field('hidden', index, 'was', row.was));
+                        grid.append(label);
+                        index++;
+                    });
+                });
+            }
+
+            @json($stockRows).forEach(function (row) { known[key(row.size ?? '', row.color ?? '')] = { quantity: row.quantity, was: row.was }; });
+            [sizes, colors].forEach(function (input) { input.addEventListener('input', paint); });
+            toggle.addEventListener('change', paint);
+            paint();
+        })();
+
         /* Quick picks add or remove a value in the comma-separated field above them. */
         document.querySelectorAll('.quick-picks').forEach(function (picks) {
             var input = document.getElementById(picks.dataset.for);
@@ -155,7 +233,7 @@
                 var matches = same(button.textContent);
                 var current = values();
                 input.value = (current.some(matches) ? current.filter(function (v) { return !matches(v); }) : current.concat(button.textContent)).join(', ');
-                paint();
+                input.dispatchEvent(new Event('input'));
             });
             input.addEventListener('input', paint);
             paint();

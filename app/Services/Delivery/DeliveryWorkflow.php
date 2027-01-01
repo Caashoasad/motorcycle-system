@@ -14,6 +14,7 @@ use App\Models\Delivery;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\Notifier;
+use App\Services\Ordering\StockKeeper;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -37,7 +38,7 @@ class DeliveryWorkflow
     /** Delivery states in which a driver is busy with the job. */
     public const ACTIVE_DELIVERY = ['assigned', 'accepted', 'picked_up', 'on_the_way'];
 
-    public function __construct(private readonly Notifier $notifier) {}
+    public function __construct(private readonly Notifier $notifier, private readonly StockKeeper $stock) {}
 
     // ------------------------------------------------------------------
     // Merchant (food / shopping orders)
@@ -80,6 +81,7 @@ class DeliveryWorkflow
                 'cancelled_at' => now(),
             ]);
             $order->delivery?->update(['delivery_status' => DeliveryStatus::Cancelled]);
+            $this->stock->giveBack($order);
             $this->history($order, OrderStatus::Cancelled->value, $merchant, 'Declined by the shop: '.$reason);
         });
 

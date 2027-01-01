@@ -91,7 +91,9 @@
                                     <p>{{ $item->product->description }}</p>
                                 @endif
                                 <div class="order-item-price"><span>{{ $money($item->unit_price) }} × {{ $item->quantity }}</span><strong>{{ $money($item->subtotal) }}</strong></div>
-                                @if ($shopOpen && $item->product?->isOrderable() && ! $item->product->offers($item->size, $item->color))
+                                @if ($shopOpen && $item->product?->isOrderable() && $item->product->stockFor($item->size, $item->color) === 0)
+                                    <span class="small text-body-secondary">{{ __('Sold out') }}</span>
+                                @elseif ($shopOpen && $item->product?->isOrderable() && ! $item->product->offers($item->size, $item->color))
                                     <a href="{{ route('customer.products.show', $item->product_id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-sliders me-1" aria-hidden="true"></i>{{ __('Choose') }}</a>
                                 @elseif ($shopOpen && $item->product?->isOrderable())
                                     <form method="POST" action="{{ route('customer.cart.add', $item->product_id) }}">

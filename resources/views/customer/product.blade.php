@@ -52,11 +52,14 @@
                 <p class="product-text">{{ $product->description }}</p>
             @endif
 
-            @if ($product->isOrderable())
+            @if ($product->isOrderable() && $product->isSoldOut())
+                <div class="alert alert-warning mb-0"><i class="bi bi-x-octagon me-1" aria-hidden="true"></i> {{ __('Sold out') }}</div>
+            @elseif ($product->isOrderable())
                 @if ($otherCart)
                     <div class="alert alert-warning small" role="status"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i> {{ __('Your cart has items from :shop. Adding from this shop will start a new cart.', ['shop' => $otherCart->shop_name]) }}</div>
                 @endif
-                <form method="POST" action="{{ route('customer.cart.add', $product) }}" id="buy-form" data-price="{{ $product->price }}">
+                <form method="POST" action="{{ route('customer.cart.add', $product) }}" id="buy-form" data-price="{{ $product->price }}"
+                      data-stock="{{ $product->stocks->map->only(['size', 'color', 'quantity'])->toJson() }}">
                     @csrf
                     @if ($product->colors)
                         <fieldset class="options">
@@ -89,6 +92,7 @@
                         </div>
                         <strong id="line-total" aria-live="polite">{{ $cur }}{{ number_format((float) $product->price, 2) }}</strong>
                     </div>
+                    <p class="stock-note" id="stock-note" role="status" hidden></p>
                     @error('quantity') <div class="text-danger small mb-2">{{ $message }}</div> @enderror
                     <div class="product-buttons">
                         <button class="btn btn-lg btn-outline-secondary" type="submit"><i class="bi bi-bag-plus me-1" aria-hidden="true"></i> {{ __('Add to cart') }}</button>
@@ -157,6 +161,30 @@
             var input = document.getElementById('quantity');
             var total = document.getElementById('line-total');
             var currency = @json($cur);
+            var stock = JSON.parse(form.dataset.stock);
+            var note = document.getElementById('stock-note');
+            var most = +input.max;
+
+            function chosen(name) { var radio = form.querySelector('[name="' + name + '"]:checked'); return radio ? radio.value : null; }
+            /* Left of this choice; null for a part not chosen yet counts every option. */
+            function left(size, color) {
+                return stock.reduce(function (sum, row) {
+                    return sum + ((size === null || row.size === size) && (color === null || row.color === color) ? row.quantity : 0);
+                }, 0);
+            }
+            function paintStock() {
+                if (!stock.length) { return; }
+                var size = chosen('size'), color = chosen('color');
+                form.querySelectorAll('[name="size"]').forEach(function (radio) { radio.parentElement.classList.toggle('is-out', left(radio.value, color) === 0); });
+                form.querySelectorAll('[name="color"]').forEach(function (radio) { radio.parentElement.classList.toggle('is-out', left(null, radio.value) === 0); });
+                var complete = ['size', 'color'].every(function (name) { return !form.querySelector('[name="' + name + '"]') || chosen(name) !== null; });
+                var count = left(size, color);
+                input.max = complete ? Math.max(1, Math.min(most, count)) : most;
+                input.value = quantity();
+                form.querySelectorAll('[type="submit"]').forEach(function (button) { button.disabled = complete && count === 0; });
+                note.hidden = !complete || count > 5;
+                note.textContent = count === 0 ? @json(__('This choice is sold out. Try another.')) : @json(__('Only :count left.')).replace(':count', count);
+            }
 
             function quantity() { return Math.min(+input.max, Math.max(1, parseInt(input.value, 10) || 1)); }
             function paint() {
@@ -169,6 +197,8 @@
             });
             input.addEventListener('input', paint);
             input.addEventListener('change', function () { input.value = quantity(); paint(); });
+            form.addEventListener('change', function (event) { if (event.target.type === 'radio') { paintStock(); paint(); } });
+            paintStock();
             paint();
         })();
     </script>
