@@ -28,30 +28,59 @@
         </form>
     </div>
 
-    <div class="d-card">
-        @forelse ($orders as $order)
-            <a href="{{ route('customer.orders.show', $order) }}" class="list-row text-decoration-none text-reset">
-                <span class="kpi-ico"><i class="bi {{ $order->order_type->icon() }}" aria-hidden="true"></i></span>
-                <div class="flex-grow-1 min-w-0">
-                    <div class="fw-semibold text-truncate">{{ $order->merchant?->shop_name ?? $order->order_type->label() }}</div>
-                    <div class="small text-body-secondary text-truncate"><i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ __('to :address', ['address' => $order->delivery_address]) }}</div>
-                    <div class="small text-body-secondary"><i class="bi bi-clock me-1" aria-hidden="true"></i>{{ $order->created_at->translatedFormat('j M Y, H:i') }} <span class="d-none d-md-inline ms-2">{{ $order->order_number }}</span></div>
-                </div>
-                <div class="text-end flex-shrink-0">
-                    <div class="price mb-1">{{ $cur }}{{ number_format((float) $order->total_amount, 2) }}</div>
-                    @include('partials.status-badge', ['status' => $order->status])
-                </div>
-            </a>
-        @empty
-            <div class="empty-state">
-                <i class="bi bi-receipt" aria-hidden="true"></i>
-                @if ($q !== '' || $filter !== 'all')
-                    {{ __('No orders match.') }} <a href="{{ route('customer.orders.index') }}">{{ __('Show all orders') }}</a>
+    @error('reorder') <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i> {{ $message }}</div> @enderror
+
+    @forelse ($orders as $order)
+        @php($itemCount = $order->items->sum('quantity'))
+        <article class="d-card order-card">
+            <header>
+                <i class="bi {{ $order->order_type->icon() }} text-mdms-orange" aria-hidden="true"></i>
+                <h2><a href="{{ route('customer.orders.show', $order) }}" class="stretched-link">{{ $order->merchant?->shop_name ?? $order->order_type->label() }}</a></h2>
+                @include('partials.status-badge', ['status' => $order->status])
+            </header>
+            <div class="order-card-body">
+                @if ($order->items->isNotEmpty())
+                    <div class="order-photos">
+                        @foreach ($order->items->take(4) as $item)
+                            @include('customer.partials.item-photo')
+                        @endforeach
+                        @if ($order->items->count() > 4)
+                            <span class="item-photo item-more">+{{ $order->items->count() - 4 }}</span>
+                        @endif
+                    </div>
+                    <div class="order-names">{{ $order->items->pluck('product_name')->join(', ') }}</div>
                 @else
-                    {{ __('No orders yet.') }} <a href="{{ route('customer.services') }}">{{ __('Place your first order') }}</a>
+                    <div class="order-route">
+                        <div><i class="bi bi-box-arrow-up" aria-hidden="true"></i>{{ $order->pickup_address }}</div>
+                        <div><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ $order->delivery_address }}</div>
+                    </div>
                 @endif
+                <div class="order-sum">
+                    <strong>{{ $cur }}{{ number_format((float) $order->total_amount, 2) }}</strong>
+                    @if ($itemCount)<span>{{ trans_choice(':count item|:count items', $itemCount) }}</span>@endif
+                </div>
             </div>
-        @endforelse
-    </div>
+            <footer>
+                <span class="small text-body-secondary">{{ $order->created_at->translatedFormat('j M Y, H:i') }}<span class="d-none d-md-inline ms-3">{{ $order->order_number }}</span></span>
+                @if ($order->status->isFinal() && $order->items->isNotEmpty())
+                    <form method="POST" action="{{ route('customer.orders.reorder', $order) }}">
+                        @csrf
+                        <button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>{{ __('Order again') }}</button>
+                    </form>
+                @elseif (! $order->status->isFinal())
+                    <span class="btn btn-sm btn-mdms" aria-hidden="true"><i class="bi bi-scooter me-1"></i>{{ __('Track order') }}</span>
+                @endif
+            </footer>
+        </article>
+    @empty
+        <div class="d-card empty-state">
+            <i class="bi bi-receipt" aria-hidden="true"></i>
+            @if ($q !== '' || $filter !== 'all')
+                {{ __('No orders match.') }} <a href="{{ route('customer.orders.index') }}">{{ __('Show all orders') }}</a>
+            @else
+                {{ __('No orders yet.') }} <a href="{{ route('customer.services') }}">{{ __('Place your first order') }}</a>
+            @endif
+        </div>
+    @endforelse
     <div class="mt-3">{{ $orders->links() }}</div>
 @endsection

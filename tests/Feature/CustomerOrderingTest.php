@@ -320,6 +320,65 @@ class CustomerOrderingTest extends TestCase
         $this->assertSame('1.50', $order->total_amount);
     }
 
+    private function pastOrder(User $customer): Order
+    {
+        $order = Order::create([
+            'order_number' => 'MD-PAST-1', 'customer_id' => $customer->id, 'merchant_id' => $this->restaurant->id,
+            'order_type' => 'food_order', 'status' => 'delivered', 'pickup_address' => 'Main Road',
+            'delivery_address' => 'Near the market', 'subtotal' => 12, 'delivery_fee' => 1.5, 'total_amount' => 13.5,
+        ]);
+        $order->items()->create(['product_id' => $this->suqaar->id, 'product_name' => 'Chicken Suqaar', 'quantity' => 3, 'unit_price' => 4, 'subtotal' => 12]);
+
+        return $order;
+    }
+
+    public function test_order_page_shows_what_was_bought_at_the_price_paid(): void
+    {
+        $this->suqaar->update(['image' => 'products/suqaar.webp', 'description' => 'With rice and salad']);
+        $order = $this->pastOrder($this->customer);
+
+        $this->actingAs($this->customer)->get(route('customer.orders.show', $order))
+            ->assertOk()
+            ->assertSee('products/suqaar.webp')
+            ->assertSee('With rice and salad')
+            ->assertSee('$4.00 × 3')
+            ->assertSee('$13.50');
+    }
+
+    public function test_order_page_still_works_after_the_product_is_archived(): void
+    {
+        $order = $this->pastOrder($this->customer);
+        $this->suqaar->delete();
+
+        $this->actingAs($this->customer)->get(route('customer.orders.show', $order))
+            ->assertOk()->assertSee('Chicken Suqaar')->assertSee('Not for sale right now');
+    }
+
+    public function test_ordering_again_fills_the_cart_with_items_still_for_sale(): void
+    {
+        $order = $this->pastOrder($this->customer);
+        $archived = Product::create(['merchant_id' => $this->restaurant->id, 'product_name' => 'Old Dish', 'price' => 2, 'category_id' => $this->suqaar->category_id]);
+        $order->items()->create(['product_id' => $archived->id, 'product_name' => 'Old Dish', 'quantity' => 1, 'unit_price' => 2, 'subtotal' => 2]);
+        $archived->delete();
+
+        $this->actingAs($this->customer)->post(route('customer.orders.reorder', $order))
+            ->assertRedirect(route('customer.checkout'))
+            ->assertSessionHas('status', 'Some items are no longer for sale. The rest are in your cart.');
+
+        $this->assertSame([$this->suqaar->id => 3], app(\App\Services\Ordering\Cart::class)->quantities());
+    }
+
+    public function test_ordering_again_is_refused_when_nothing_is_for_sale_or_the_order_is_not_yours(): void
+    {
+        $order = $this->pastOrder($this->customer);
+
+        $this->actingAs(User::factory()->create())->post(route('customer.orders.reorder', $order))->assertNotFound();
+
+        $this->suqaar->update(['availability' => 'unavailable']);
+        $this->actingAs($this->customer)->post(route('customer.orders.reorder', $order))->assertSessionHasErrors('reorder');
+        $this->assertTrue(app(\App\Services\Ordering\Cart::class)->isEmpty());
+    }
+
     public function test_customer_cannot_view_someone_elses_order(): void
     {
         $this->actingAs($this->customer)->post('/customer/request/personal_pickup', [

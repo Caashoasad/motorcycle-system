@@ -196,3 +196,63 @@
     .list-row .kpi-ico, .open-order .kpi-ico { width: 34px; height: 34px; border-radius: 10px; font-size: 1.05rem; }
     .list-row .st-badge, .open-order .st-badge { font-size: .74rem; padding-inline: .5rem; }
 }
+
+/* ---------- Order list ---------- */
+.item-photo { display: grid; place-items: center; flex-shrink: 0; width: 72px; height: 72px; border-radius: 10px; overflow: hidden; background: var(--o-tint); color: var(--o-orange-text); font-size: 1.6rem; }
+.item-photo img { width: 100%; height: 100%; object-fit: cover; }
+.item-more { background: var(--o-mist); color: var(--o-heading); font-size: 1rem; font-weight: 600; }
+.order-card { position: relative; margin-bottom: 1rem; }
+.order-card:hover { border-color: var(--o-orange); }
+.order-card header, .order-card footer { display: flex; align-items: center; gap: .6rem; padding: .85rem 1.25rem; }
+.order-card header { border-bottom: 1px solid var(--o-line); }
+.order-card h2 { flex: 1; min-width: 0; margin: 0; font-size: 1.02rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.order-card h2 a { color: inherit; text-decoration: none; }
+.order-card-body { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; padding: 1rem 1.25rem .25rem; }
+.order-photos { display: flex; gap: .5rem; }
+.order-names { min-width: 0; color: var(--o-slate); font-size: .92rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.order-route { grid-column: 1 / 3; display: grid; gap: .35rem; min-width: 0; font-size: .94rem; }
+.order-route .bi { margin-right: .5rem; color: var(--o-orange-text); }
+.order-sum { text-align: right; white-space: nowrap; }
+.order-sum strong { display: block; color: var(--o-heading); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.order-sum span { color: var(--o-slate); font-size: .84rem; }
+.order-card footer { justify-content: space-between; min-height: 56px; }
+.order-card footer form { position: relative; z-index: 2; }
+
+/* ---------- Order details ---------- */
+.order-now { margin-bottom: 1.5rem; padding: 1.5rem; }
+.order-now-head { display: flex; align-items: center; gap: 1.1rem; }
+.order-now-ico { display: grid; place-items: center; flex-shrink: 0; width: 60px; height: 60px; border-radius: 16px; background: var(--o-orange); color: #0E1F40; font-size: 1.8rem; }
+.order-now-success .order-now-ico { background: #15803D; color: #fff; }
+.order-now-danger .order-now-ico { background: #C62828; color: #fff; }
+.order-now h1 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+.order-now p { margin: .15rem 0 0; }
+.order-now small { color: var(--o-slate); }
+.order-now .journey { margin-top: 1.5rem; }
+.order-item { display: flex; gap: 1rem; padding: 1rem 1.4rem; border-top: 1px solid var(--o-line); }
+.order-item .item-photo { width: 96px; height: 96px; font-size: 2rem; }
+.order-item-text { flex: 1; min-width: 0; }
+.order-item h3 { margin: 0 0 .15rem; font-size: 1rem; }
+.order-item p { margin: .25rem 0 0; color: var(--o-slate); font-size: .9rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.order-item-price { display: flex; justify-content: space-between; gap: 1rem; margin: .4rem 0 .5rem; font-variant-numeric: tabular-nums; }
+.order-item-price strong { color: var(--o-heading); }
+.order-stops { display: grid; gap: 1.25rem; }
+.order-stop { display: flex; gap: .9rem; }
+.order-facts { display: grid; gap: .7rem; margin: 0; }
+.order-facts > div { display: flex; justify-content: space-between; gap: 1rem; }
+.order-facts dt { font-weight: 400; color: var(--o-slate); }
+.order-facts dd { min-width: 0; margin: 0; text-align: right; overflow-wrap: anywhere; }
+.order-facts dd.text-nowrap { flex-shrink: 0; }
+.copy-btn { width: 32px; height: 32px; margin: -.3rem -.4rem -.3rem 0; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--o-orange-text); }
+.copy-btn:hover { background: var(--o-mist); }
+@media (max-width: 575.98px) {
+    .order-card header, .order-card footer { padding-inline: 1rem; }
+    .order-card-body { grid-template-columns: minmax(0, 1fr) auto; gap: .6rem .75rem; padding-inline: 1rem; }
+    .order-card .item-photo { width: 54px; height: 54px; }
+    .order-names { grid-column: 1 / -1; grid-row: 2; }
+    .order-route { grid-column: 1; }
+    .order-now { padding: 1.1rem; }
+    .order-now-ico { width: 50px; height: 50px; border-radius: 14px; font-size: 1.5rem; }
+    .order-now h1 { font-size: 1.3rem; }
+    .order-item { padding-inline: 1rem; }
+    .order-item .item-photo { width: 84px; height: 84px; }
+}

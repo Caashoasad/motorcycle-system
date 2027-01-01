@@ -124,6 +124,7 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer
     Route::get('/orders/{order}', [Customer\OrderController::class, 'show'])->name('orders.show');
     Route::get('/orders/{order}/tracking', [Customer\OrderController::class, 'tracking'])->name('orders.tracking');
     Route::patch('/orders/{order}/cancel', [Customer\OrderActionController::class, 'cancel'])->name('orders.cancel');
+    Route::post('/orders/{order}/reorder', [Customer\OrderActionController::class, 'reorder'])->name('orders.reorder');
     Route::post('/orders/{order}/review', [Customer\OrderActionController::class, 'review'])->name('orders.review');
 
     // Account

@@ -7,8 +7,10 @@ use App\Enums\NotificationType;
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\Review;
 use App\Services\Notifier;
+use App\Services\Ordering\Cart;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +51,28 @@ class OrderActionController extends Controller
         }
 
         return back()->with('status', __('Order :order has been cancelled.', ['order' => $order->order_number]));
+    }
+
+    /** Puts everything from an old order that is still for sale into the cart, at today's prices. */
+    public function reorder(Request $request, Order $order, Cart $cart): RedirectResponse
+    {
+        $this->authorizeOrder($request, $order);
+
+        $quantities = $order->items()->pluck('quantity', 'product_id');
+        $products = Product::orderable()->whereKey($quantities->keys())
+            ->whereHas('merchant', fn ($m) => $m->approved())->get();
+
+        if ($products->isEmpty()) {
+            return back()->withErrors(['reorder' => __('Nothing from this order is for sale right now.')]);
+        }
+
+        foreach ($products as $product) {
+            $cart->add($product, $quantities[$product->id]);
+        }
+
+        return redirect()->route('customer.checkout')->with('status', $products->count() < $quantities->count()
+            ? __('Some items are no longer for sale. The rest are in your cart.')
+            : __('The items are in your cart. Check today\'s prices before you pay.'));
     }
 
     public function review(Request $request, Order $order): RedirectResponse

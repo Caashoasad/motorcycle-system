@@ -42,6 +42,12 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    /** Same rule as the orderable scope, for a product that is already loaded. */
+    public function isOrderable(): bool
+    {
+        return $this->is_active && $this->availability === 'available' && ! $this->trashed();
+    }
+
     /** Products a customer can put in the cart right now. */
     public function scopeOrderable(Builder $query): Builder
     {
