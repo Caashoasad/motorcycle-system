@@ -31,6 +31,11 @@ return [
         'symbol' => env('MDMS_CURRENCY_SYMBOL', '$'),
     ],
 
+    'orders' => [
+        // Minutes after ordering in which a customer can cancel, if nobody has started on the order.
+        'cancel_minutes' => (int) env('MDMS_CANCEL_MINUTES', 5),
+    ],
+
     // Launch market. Used to centre maps and as the coordinate fallback.
     'market' => [
         'city' => env('MDMS_CITY', 'Bosaso'),

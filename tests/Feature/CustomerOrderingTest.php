@@ -411,6 +411,49 @@ class CustomerOrderingTest extends TestCase
         $this->assertTrue(app(\App\Services\Ordering\Cart::class)->isEmpty());
     }
 
+    public function test_chosen_size_and_color_follow_the_item_from_cart_to_order(): void
+    {
+        $this->suqaar->update(['sizes' => ['M', 'L'], 'colors' => ['Black']]);
+        $add = route('customer.cart.add', $this->suqaar);
+
+        $this->actingAs($this->customer)->post($add)->assertSessionHasErrors(['size', 'color']);
+        $this->post($add, ['size' => 'XXL', 'color' => 'Black'])->assertSessionHasErrors('size');
+
+        $this->post($add, ['size' => 'M', 'color' => 'Black', 'quantity' => 2])->assertSessionHasNoErrors();
+        $this->post($add, ['size' => 'L', 'color' => 'Black']);
+        $this->post($add, ['size' => 'L', 'color' => 'Black']);
+
+        $cart = app(\App\Services\Ordering\Cart::class);
+        $this->assertSame([2, 2], array_values($cart->quantities()));
+        $this->patch(route('customer.cart.update', $cart->lines()[1]['key']), ['quantity' => 1]);
+
+        $this->post('/customer/checkout', $this->checkoutPayload())->assertSessionHasNoErrors();
+        $this->get(route('customer.checkout.payment'))->assertOk()->assertSee('Size: L, Color: Black');
+        $this->post(route('customer.checkout.test-payment'))->assertRedirect();
+
+        $order = Order::firstOrFail();
+        $this->assertSame([['M', 'Black', 2], ['L', 'Black', 1]], $order->items->map(fn ($item) => [$item->size, $item->color, $item->quantity])->all());
+        $this->get(route('customer.orders.show', $order))->assertOk()->assertSee('Size: M, Color: Black');
+        $this->actingAs($this->restaurant->owner)->get(route('merchant.orders.index'))->assertOk()->assertSee('Size: L, Color: Black');
+
+        // Size L is no longer sold, so only M comes back when ordering again.
+        $this->suqaar->update(['sizes' => ['M']]);
+        $this->actingAs($this->customer)->post(route('customer.orders.reorder', $order))
+            ->assertSessionHas('status', 'Some items are no longer for sale. The rest are in your cart.');
+        $this->assertSame(['M'], $cart->lines()->pluck('size')->all());
+    }
+
+    public function test_cart_drops_a_size_the_shop_stopped_selling(): void
+    {
+        $this->suqaar->update(['sizes' => ['M', 'L']]);
+        $this->actingAs($this->customer)->post(route('customer.cart.add', $this->suqaar), ['size' => 'L']);
+        $this->suqaar->update(['sizes' => ['M']]);
+
+        $cart = app(\App\Services\Ordering\Cart::class);
+        $this->assertTrue($cart->lines()->isEmpty());
+        $this->assertTrue($cart->isEmpty());
+    }
+
     public function test_customer_cannot_view_someone_elses_order(): void
     {
         $this->actingAs($this->customer)->post('/customer/request/personal_pickup', [

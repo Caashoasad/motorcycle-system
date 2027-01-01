@@ -70,7 +70,7 @@
                         <tbody>
                         @forelse ($order->items as $item)
                             <tr>
-                                <td>{{ $item->product_name }}</td>
+                                <td>{{ $item->product_name }}@if ($item->optionsLabel())<div class="small text-body-secondary">{{ $item->optionsLabel() }}</div>@endif</td>
                                 <td class="num">{{ $item->quantity }}</td>
                                 <td class="num">{{ $cur }}{{ number_format((float) $item->unit_price, 2) }}</td>
                                 <td class="num">{{ $cur }}{{ number_format((float) $item->subtotal, 2) }}</td>

@@ -106,7 +106,7 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer
 
     // Cart (one merchant at a time)
     Route::post('/cart/{product}', [Customer\CartController::class, 'add'])->name('cart.add');
-    Route::patch('/cart/{productId}', [Customer\CartController::class, 'update'])->whereNumber('productId')->name('cart.update');
+    Route::patch('/cart/{line}', [Customer\CartController::class, 'update'])->where('line', '[0-9]+(-[0-9a-f]{12})?')->name('cart.update');
     Route::delete('/cart', [Customer\CartController::class, 'clear'])->name('cart.clear');
 
     // Checkout: asks for delivery address + phone

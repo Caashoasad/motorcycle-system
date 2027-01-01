@@ -457,3 +457,7 @@
 .photo-tile:has(:checked) img { opacity: .3; }
 .photo-tile:has(:checked) span { color: var(--bs-danger-text-emphasis); font-weight: 600; }
 .photo-tile:focus-visible, .photo-tile:has(:focus-visible) { outline: 3px solid var(--o-orange, #ff7a00); outline-offset: 2px; }
+.quick-picks { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .6rem; }
+.quick-picks button { min-width: 42px; min-height: 36px; padding: .25rem .7rem; border: 1px solid var(--bs-border-color); border-radius: 8px; background: transparent; color: var(--bs-body-color); font-size: .88rem; }
+.quick-picks button[aria-pressed="true"] { border-color: var(--o-orange, #ff7a00); background: var(--o-orange, #ff7a00); color: #0d1b3e; font-weight: 600; }
+.quick-picks button:focus-visible { outline: 3px solid var(--o-orange, #ff7a00); outline-offset: 2px; }

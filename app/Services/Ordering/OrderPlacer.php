@@ -98,6 +98,8 @@ class OrderPlacer
             $order->items()->createMany($lines->map(fn (array $line) => [
                 'product_id' => $line['product']->id,
                 'product_name' => $line['product']->product_name,
+                'size' => $line['size'],
+                'color' => $line['color'],
                 'quantity' => $line['quantity'],
                 'unit_price' => $line['product']->price,
                 'subtotal' => $line['line_total'],

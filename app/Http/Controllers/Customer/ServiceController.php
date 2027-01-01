@@ -128,7 +128,7 @@ class ServiceController extends Controller
             'rating' => $merchant->reviews()->avg('merchant_rating'),
             'ratingCount' => $merchant->reviews()->whereNotNull('merchant_rating')->count(),
             'baseFee' => $fees->quote($type, null, null, null, null)['fee'],
-            'inCart' => $cart->quantities()[$product->id] ?? 0,
+            'inCart' => $cart->quantityOf($product),
             'otherCart' => $cart->merchantId() !== null && $cart->merchantId() !== $merchant->id ? $cart->merchant() : null,
             'others' => $merchant->products()->orderable()->whereKeyNot($product->id)
                 ->orderByRaw('category_id = ? desc', [$product->category_id])->orderBy('product_name')->limit(4)->get(),

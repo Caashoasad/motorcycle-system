@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * Products are archived with SoftDeletes (deleted_at), never hard-deleted once
  * ordered, so order_items.product_id (ON DELETE RESTRICT) always resolves.
  */
-#[Fillable(['merchant_id', 'category_id', 'product_name', 'description', 'price', 'image', 'availability', 'is_active'])]
+#[Fillable(['merchant_id', 'category_id', 'product_name', 'description', 'price', 'image', 'availability', 'is_active', 'sizes', 'colors'])]
 class Product extends Model
 {
     use SoftDeletes;
@@ -26,6 +26,8 @@ class Product extends Model
         return [
             'price' => 'decimal:2',
             'is_active' => 'boolean',
+            'sizes' => 'array',
+            'colors' => 'array',
             'deleted_at' => 'datetime',
         ];
     }
@@ -55,6 +57,19 @@ class Product extends Model
     public function isOrderable(): bool
     {
         return $this->is_active && $this->availability === 'available' && ! $this->trashed();
+    }
+
+    /** The customer has to choose a size or color before buying. */
+    public function hasOptions(): bool
+    {
+        return (bool) ($this->sizes || $this->colors);
+    }
+
+    /** True when this exact choice can be bought: one of the sizes/colors offered, or none if none are. */
+    public function offers(?string $size, ?string $color): bool
+    {
+        return ($this->sizes ? in_array($size, $this->sizes, true) : $size === null)
+            && ($this->colors ? in_array($color, $this->colors, true) : $color === null);
     }
 
     /** Products a customer can put in the cart right now. */

@@ -4,13 +4,17 @@ namespace App\Services\Ordering;
 
 use App\Models\Merchant;
 use App\Models\Product;
+use App\Support\ProductOptions;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Collection;
 
 /**
  * Session cart holding products from ONE merchant (one order = one pickup point).
  *
- * Only product ids and quantities are stored. Names and prices are always re-read
+ * Each size/color of a product is its own line. Its key is the product id, plus a
+ * hash of the choice when there is one, so (int) $key is always the product id.
+ *
+ * Only product ids, choices and quantities are stored. Names and prices are always re-read
  * from the database, so a customer can never submit their own prices.
  */
 class Cart
@@ -26,10 +30,16 @@ class Cart
         return $this->session->get(self::KEY.'.merchant_id');
     }
 
-    /** @return array<int, int> product_id => quantity */
+    /** @return array<int|string, int> line key => quantity */
     public function quantities(): array
     {
         return $this->session->get(self::KEY.'.items', []);
+    }
+
+    /** How many of a product are in the cart, in every size and color. */
+    public function quantityOf(Product $product): int
+    {
+        return collect($this->quantities())->filter(fn (int $qty, int|string $key) => (int) $key === $product->id)->sum();
     }
 
     public function count(): int
@@ -43,7 +53,7 @@ class Cart
     }
 
     /** Adds a product. Returns true when this replaced a cart from another merchant. */
-    public function add(Product $product, int $qty = 1): bool
+    public function add(Product $product, int $qty = 1, ?string $size = null, ?string $color = null): bool
     {
         $replaced = false;
 
@@ -53,21 +63,34 @@ class Cart
         }
 
         $items = $this->quantities();
-        $items[$product->id] = min(self::MAX_QTY, ($items[$product->id] ?? 0) + max(1, $qty));
+        $key = $size === null && $color === null
+            ? $product->id
+            : $product->id.'-'.substr(hash('sha256', json_encode([$size, $color])), 0, 12);
+        $items[$key] = min(self::MAX_QTY, ($items[$key] ?? 0) + max(1, $qty));
 
-        $this->session->put(self::KEY, ['merchant_id' => $product->merchant_id, 'items' => $items]);
+        $this->session->put(self::KEY, [
+            'merchant_id' => $product->merchant_id,
+            'items' => $items,
+            'choices' => [$key => ['size' => $size, 'color' => $color]] + $this->choices(),
+        ]);
 
         return $replaced;
     }
 
-    public function update(int $productId, int $qty): void
+    /** @return array<int|string, array{size: ?string, color: ?string}> */
+    private function choices(): array
+    {
+        return $this->session->get(self::KEY.'.choices', []);
+    }
+
+    public function update(int|string $key, int $qty): void
     {
         $items = $this->quantities();
 
         if ($qty <= 0) {
-            unset($items[$productId]);
-        } elseif (isset($items[$productId])) {
-            $items[$productId] = min(self::MAX_QTY, $qty);
+            unset($items[$key]);
+        } elseif (isset($items[$key])) {
+            $items[$key] = min(self::MAX_QTY, $qty);
         }
 
         $items === [] ? $this->clear() : $this->session->put(self::KEY.'.items', $items);
@@ -85,9 +108,10 @@ class Cart
 
     /**
      * Cart lines priced from the database. Products that were removed, archived or
-     * made unavailable since being added are dropped from the session cart.
+     * made unavailable since being added, and sizes or colors no longer offered, are
+     * dropped from the session cart.
      *
-     * @return Collection<int, array{product: Product, quantity: int, line_total: float}>
+     * @return Collection<int, array{key: int|string, product: Product, size: ?string, color: ?string, options: ?string, quantity: int, line_total: float}>
      */
     public function lines(): Collection
     {
@@ -98,20 +122,35 @@ class Cart
 
         $products = Product::orderable()
             ->where('merchant_id', $this->merchantId())
-            ->whereIn('id', array_keys($quantities))
+            ->whereIn('id', array_map('intval', array_keys($quantities)))
             ->get()
             ->keyBy('id');
 
-        $stale = array_diff(array_keys($quantities), $products->keys()->all());
-        foreach ($stale as $id) {
-            $this->update($id, 0);
+        $choices = $this->choices();
+        $lines = collect();
+        foreach ($quantities as $key => $quantity) {
+            $product = $products->get((int) $key);
+            $size = $choices[$key]['size'] ?? null;
+            $color = $choices[$key]['color'] ?? null;
+
+            if (! $product?->offers($size, $color)) {
+                $this->update($key, 0);
+
+                continue;
+            }
+
+            $lines->push([
+                'key' => $key,
+                'product' => $product,
+                'size' => $size,
+                'color' => $color,
+                'options' => ProductOptions::label($size, $color),
+                'quantity' => $quantity,
+                'line_total' => round((float) $product->price * $quantity, 2),
+            ]);
         }
 
-        return $products->map(fn (Product $p) => [
-            'product' => $p,
-            'quantity' => $quantities[$p->id],
-            'line_total' => round((float) $p->price * $quantities[$p->id], 2),
-        ])->values();
+        return $lines;
     }
 
     public function subtotal(): float

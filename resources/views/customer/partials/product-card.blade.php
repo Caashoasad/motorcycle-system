@@ -15,9 +15,13 @@
     @endif
     <div class="dish-foot">
         <span class="dish-price">{{ config('mdms.currency.symbol') }}{{ number_format((float) $product->price, 2) }}</span>
+        @if ($product->hasOptions())
+            <a href="{{ route('customer.products.show', $product) }}" class="btn btn-sm btn-mdms" aria-label="{{ __('Choose a size or color of :product', ['product' => $product->product_name]) }}">{{ __('Choose') }}</a>
+        @else
         <form method="POST" action="{{ route('customer.cart.add', $product) }}">
             @csrf
             <button class="btn btn-sm btn-mdms" type="submit" aria-label="{{ __('Add :product to cart', ['product' => $product->product_name]) }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> {{ __('Add') }}</button>
         </form>
+        @endif
     </div>
 </div>

@@ -58,6 +58,35 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="d-card mt-4">
+                    <div class="d-card-body">
+                        <h2 class="d-card-title"><i class="bi bi-sliders" aria-hidden="true"></i>{{ __('Sizes and colors') }}</h2>
+                        <p class="form-text mt-1 mb-0">{{ __('For clothes, shoes and the like. Tap the ones you have, or write your own with commas between them. Leave empty if there is nothing to choose.') }}</p>
+                            <div class="mt-3">
+                                <label for="sizes" class="form-label fw-medium"><i class="bi bi-rulers" aria-hidden="true"></i>{{ __('Sizes') }} <span class="text-body-secondary fw-normal">{{ __('(optional)') }}</span></label>
+                                <input id="sizes" name="sizes" value="{{ old('sizes', implode(', ', $product->sizes ?? [])) }}" maxlength="600" autocomplete="off"
+                                       class="form-control @error('sizes') is-invalid @enderror" placeholder="{{ __('e.g. S, M, L') }}">
+                                @error('sizes') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                <div class="quick-picks" data-for="sizes">
+                                    @foreach (\App\Support\ProductOptions::COMMON_SIZES as $pick)
+                                        <button type="button" aria-pressed="false">{{ $pick }}</button>
+                                    @endforeach
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <label for="colors" class="form-label fw-medium"><i class="bi bi-palette" aria-hidden="true"></i>{{ __('Colors') }} <span class="text-body-secondary fw-normal">{{ __('(optional)') }}</span></label>
+                                <input id="colors" name="colors" value="{{ old('colors', collect($product->colors)->map(fn ($color) => __($color))->join(', ')) }}" maxlength="600" autocomplete="off"
+                                       class="form-control @error('colors') is-invalid @enderror" placeholder="{{ __('e.g. Black, White') }}">
+                                @error('colors') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                                <div class="quick-picks" data-for="colors">
+                                    @foreach (array_keys(\App\Support\ProductOptions::COLORS) as $pick)
+                                        <button type="button" aria-pressed="false">{{ __($pick) }}</button>
+                                    @endforeach
+                                </div>
+                            </div>
+                    </div>
+                </div>
             </div>
 
             <div class="col-lg-4">
@@ -110,6 +139,28 @@
 
 @push('scripts')
     <script>
+        /* Quick picks add or remove a value in the comma-separated field above them. */
+        document.querySelectorAll('.quick-picks').forEach(function (picks) {
+            var input = document.getElementById(picks.dataset.for);
+            function values() { return input.value.split(',').map(function (v) { return v.trim(); }).filter(Boolean); }
+            function same(a) { return function (b) { return a.toLowerCase() === b.toLowerCase(); }; }
+            function paint() {
+                picks.querySelectorAll('button').forEach(function (button) {
+                    button.setAttribute('aria-pressed', values().some(same(button.textContent)));
+                });
+            }
+            picks.addEventListener('click', function (event) {
+                var button = event.target.closest('button');
+                if (!button) { return; }
+                var matches = same(button.textContent);
+                var current = values();
+                input.value = (current.some(matches) ? current.filter(function (v) { return !matches(v); }) : current.concat(button.textContent)).join(', ');
+                paint();
+            });
+            input.addEventListener('input', paint);
+            paint();
+        });
+
         (function () {
             var main = document.getElementById('image');
             var preview = document.getElementById('image-preview');

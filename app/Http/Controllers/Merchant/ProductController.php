@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Merchant;
 use App\Models\Product;
+use App\Support\ProductOptions;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -147,6 +148,8 @@ class ProductController extends Controller
             'price' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
             'availability' => ['required', Rule::in(['available', 'unavailable'])],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'sizes' => ['nullable', 'string', 'max:600', ProductOptions::rule()],
+            'colors' => ['nullable', 'string', 'max:600', ProductOptions::rule()],
             'photos' => ['nullable', 'array', 'max:'.max(0, Product::MAX_EXTRA_PHOTOS - $kept)],
             'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remove_photos' => ['nullable', 'array'],
@@ -157,6 +160,8 @@ class ProductController extends Controller
 
         unset($data['image'], $data['photos'], $data['remove_photos']);
         $data['is_active'] = true;
+        $data['sizes'] = ProductOptions::parse($data['sizes'] ?? null);
+        $data['colors'] = ProductOptions::parseColors($data['colors'] ?? null);
 
         return $data;
     }

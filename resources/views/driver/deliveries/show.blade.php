@@ -61,7 +61,7 @@
                     @foreach ($order->items as $item)
                         <div class="list-row">
                             <span class="fw-semibold">{{ $item->quantity }}×</span>
-                            <span class="flex-grow-1">{{ $item->product_name }}</span>
+                            <span class="flex-grow-1">{{ $item->product_name }}@if ($item->optionsLabel())<strong class="d-block">{{ $item->optionsLabel() }}</strong>@endif</span>
                         </div>
                     @endforeach
                 </div>

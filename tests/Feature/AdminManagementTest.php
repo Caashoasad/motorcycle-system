@@ -191,6 +191,23 @@ class AdminManagementTest extends TestCase
         $this->assertModelExists($second);
     }
 
+    public function test_merchant_sets_sizes_and_colors_in_either_language(): void
+    {
+        $merchant = $this->pendingMerchant();
+        $details = ['product_name' => 'Shoes', 'price' => '20.00', 'availability' => 'available'];
+
+        $this->actingAs($merchant->owner)->post(route('merchant.products.store'), $details + ['sizes' => ' 40, 41,,40 ', 'colors' => 'madow, WHITE, Turquoise'])
+            ->assertSessionHasNoErrors();
+        $product = Product::firstOrFail();
+        $this->assertSame(['40', '41'], $product->sizes);
+        $this->assertSame(['Black', 'White', 'Turquoise'], $product->colors);
+
+        $update = route('merchant.products.update', $product);
+        $this->put($update, $details + ['sizes' => implode(',', range(1, 16))])->assertSessionHasErrors('sizes');
+        $this->put($update, $details + ['sizes' => '', 'colors' => ''])->assertSessionHasNoErrors();
+        $this->assertFalse($product->fresh()->hasOptions());
+    }
+
     public function test_merchant_can_update_own_shop_profile_without_changing_approval(): void
     {
         $merchant = $this->pendingMerchant();

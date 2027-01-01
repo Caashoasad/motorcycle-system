@@ -7,6 +7,7 @@ use App\Enums\NotificationType;
 use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\Review;
 use App\Services\Notifier;
@@ -15,7 +16,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
-/** Things a customer can do to their own order: cancel it (while pending) and review it (once delivered). */
+/** Things a customer can do to their own order: cancel it (while pending, for a few minutes) and review it (once delivered). */
 class OrderActionController extends Controller
 {
     public function cancel(Request $request, Order $order, Notifier $notifier): RedirectResponse
@@ -26,6 +27,10 @@ class OrderActionController extends Controller
         // Only before anyone has started working on it.
         if ($order->status !== OrderStatus::Pending) {
             return back()->withErrors(['cancel' => __('This order can no longer be cancelled. Its status is now “:status”. Please contact support.', ['status' => $order->status->label()])]);
+        }
+
+        if ($order->cancelSecondsLeft() === 0) {
+            return back()->withErrors(['cancel' => __('The time to cancel this order has passed. Please contact support.')]);
         }
 
         $reason = ($data['reason'] ?? null) ?: 'Cancelled by customer';
@@ -58,19 +63,20 @@ class OrderActionController extends Controller
     {
         $this->authorizeOrder($request, $order);
 
-        $quantities = $order->items()->pluck('quantity', 'product_id');
-        $products = Product::orderable()->whereKey($quantities->keys())
-            ->whereHas('merchant', fn ($m) => $m->approved())->get();
+        $items = $order->items()->get();
+        $products = Product::orderable()->whereKey($items->pluck('product_id'))
+            ->whereHas('merchant', fn ($m) => $m->approved())->get()->keyBy('id');
+        $forSale = $items->filter(fn (OrderItem $item) => $products->get($item->product_id)?->offers($item->size, $item->color));
 
-        if ($products->isEmpty()) {
+        if ($forSale->isEmpty()) {
             return back()->withErrors(['reorder' => __('Nothing from this order is for sale right now.')]);
         }
 
-        foreach ($products as $product) {
-            $cart->add($product, $quantities[$product->id]);
+        foreach ($forSale as $item) {
+            $cart->add($products[$item->product_id], $item->quantity, $item->size, $item->color);
         }
 
-        return redirect()->route('customer.checkout')->with('status', $products->count() < $quantities->count()
+        return redirect()->route('customer.checkout')->with('status', $forSale->count() < $items->count()
             ? __('Some items are no longer for sale. The rest are in your cart.')
             : __('The items are in your cart. Check today\'s prices before you pay.'));
     }

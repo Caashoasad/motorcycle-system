@@ -51,7 +51,7 @@
                                 @foreach ($order->items as $item)
                                     <li class="d-flex gap-2 py-1 border-bottom">
                                         <span class="fw-semibold">{{ $item->quantity }}×</span>
-                                        <span class="flex-grow-1">{{ $item->product_name }}</span>
+                                        <span class="flex-grow-1">{{ $item->product_name }}@if ($item->optionsLabel())<strong class="d-block">{{ $item->optionsLabel() }}</strong>@endif</span>
                                         <span class="text-body-secondary">{{ $cur }}{{ number_format((float) $item->subtotal, 2) }}</span>
                                     </li>
                                 @endforeach

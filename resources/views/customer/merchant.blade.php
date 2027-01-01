@@ -60,9 +60,12 @@
                         <div class="list-row">
                             <div class="flex-grow-1 min-w-0">
                                 <a href="{{ route('customer.products.show', $line['product']) }}" class="fw-medium text-reset text-decoration-none">{{ $line['product']->product_name }}</a>
+                                @if ($line['options'])
+                                    <div class="small text-body-secondary">{{ $line['options'] }}</div>
+                                @endif
                                 <div class="small text-body-secondary">{{ $cur }}{{ number_format($line['line_total'], 2) }}</div>
                             </div>
-                            <form method="POST" action="{{ route('customer.cart.update', $line['product']->id) }}" class="stepper">
+                            <form method="POST" action="{{ route('customer.cart.update', $line['key']) }}" class="stepper">
                                 @csrf @method('PATCH')
                                 <button type="submit" name="quantity" value="{{ $line['quantity'] - 1 }}" aria-label="{{ __('One less :product', ['product' => $line['product']->product_name]) }}"><i class="bi {{ $line['quantity'] === 1 ? 'bi-trash' : 'bi-dash-lg' }}"></i></button>
                                 <output>{{ $line['quantity'] }}</output>

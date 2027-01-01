@@ -15,6 +15,7 @@
     $delivery = $order->delivery;
     $driver = $delivery?->driver;
     $itemCount = $order->items->sum('quantity');
+    $cancelSeconds = $order->cancelSecondsLeft();
     $shopOpen = $order->merchant?->status === \App\Enums\ApprovalStatus::Approved;
     $lastUpdate = $order->statusHistory->last()?->created_at ?? $order->created_at;
     $mapLink = fn ($lat, $lng) => ($lat && $lng) ? "https://www.openstreetmap.org/?mlat={$lat}&mlon={$lng}#map=17/{$lat}/{$lng}" : null;
@@ -80,6 +81,9 @@
                             @include('customer.partials.item-photo')
                             <div class="order-item-text">
                                 <h3>@if ($shopOpen && $item->product?->isOrderable())<a href="{{ route('customer.products.show', $item->product_id) }}" class="text-reset">{{ $item->product_name }}</a>@else{{ $item->product_name }}@endif</h3>
+                                @if ($item->optionsLabel())
+                                    <div class="fw-medium">{{ $item->optionsLabel() }}</div>
+                                @endif
                                 @if ($item->product?->category)
                                     <div class="small text-body-secondary"><i class="bi bi-tag me-1" aria-hidden="true"></i>{{ __($item->product->category->category_name) }}</div>
                                 @endif
@@ -87,9 +91,13 @@
                                     <p>{{ $item->product->description }}</p>
                                 @endif
                                 <div class="order-item-price"><span>{{ $money($item->unit_price) }} × {{ $item->quantity }}</span><strong>{{ $money($item->subtotal) }}</strong></div>
-                                @if ($shopOpen && $item->product?->isOrderable())
+                                @if ($shopOpen && $item->product?->isOrderable() && ! $item->product->offers($item->size, $item->color))
+                                    <a href="{{ route('customer.products.show', $item->product_id) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-sliders me-1" aria-hidden="true"></i>{{ __('Choose') }}</a>
+                                @elseif ($shopOpen && $item->product?->isOrderable())
                                     <form method="POST" action="{{ route('customer.cart.add', $item->product_id) }}">
                                         @csrf
+                                        <input type="hidden" name="size" value="{{ $item->size }}">
+                                        <input type="hidden" name="color" value="{{ $item->color }}">
                                         <button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="{{ __('Add :product to cart', ['product' => $item->product_name]) }}"><i class="bi bi-bag-plus me-1" aria-hidden="true"></i>{{ __('Add to cart') }}</button>
                                     </form>
                                 @else
@@ -212,6 +220,11 @@
                 @endif
                 <a href="{{ route('support.index', ['order' => $order->order_number]) }}" class="btn btn-outline-secondary"><i class="bi bi-headset me-1" aria-hidden="true"></i> {{ __('Get help with this order') }}</a>
                 @if ($order->status->value === 'pending')
+                    <p class="small text-body-secondary text-center mb-0 mt-2" id="cancel-closed" role="status" @if ($cancelSeconds) hidden @endif>{{ __('The time to cancel this order has passed. Please contact support.') }}</p>
+                @endif
+                @if ($cancelSeconds)
+                    <div id="cancel-open" class="d-grid" data-seconds="{{ $cancelSeconds }}">
+                    <p class="small text-body-secondary text-center mb-0 mt-2"><i class="bi bi-stopwatch me-1" aria-hidden="true"></i>{{ __('Time left to cancel:') }} <strong class="text-body" id="cancel-clock" style="font-variant-numeric: tabular-nums">{{ sprintf('%d:%02d', intdiv($cancelSeconds, 60), $cancelSeconds % 60) }}</strong></p>
                     <button class="btn btn-link text-danger" type="button" data-bs-toggle="collapse" data-bs-target="#cancelBox" aria-expanded="false" aria-controls="cancelBox"><i class="bi bi-x-circle me-1" aria-hidden="true"></i> {{ __('Cancel order') }}</button>
                     <div class="collapse" id="cancelBox">
                         <form method="POST" action="{{ route('customer.orders.cancel', $order) }}" class="d-card p-3">
@@ -220,6 +233,7 @@
                             <input id="cancel-reason" name="reason" maxlength="500" class="form-control mb-2" placeholder="{{ __('Ordered by mistake') }}">
                             <button class="btn btn-danger w-100" type="submit"><i class="bi bi-x-circle me-1" aria-hidden="true"></i> {{ __('Yes, cancel this order') }}</button>
                         </form>
+                    </div>
                     </div>
                 @endif
             </div>
@@ -262,6 +276,23 @@
 
 @push('scripts')
     <script>
+        (function () {
+            var open = document.getElementById('cancel-open');
+            if (!open) { return; }
+            var deadline = Date.now() + open.dataset.seconds * 1000;
+            var timer = setInterval(tick, 1000);
+
+            function tick() {
+                var left = Math.max(0, Math.round((deadline - Date.now()) / 1000));
+                document.getElementById('cancel-clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+                if (left === 0) {
+                    clearInterval(timer);
+                    open.remove();
+                    document.getElementById('cancel-closed').hidden = false;
+                }
+            }
+        })();
+
         document.querySelectorAll('[data-copy]').forEach(function (button) {
             button.addEventListener('click', function () {
                 // The clipboard API only exists on https and localhost.

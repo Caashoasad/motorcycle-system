@@ -58,6 +58,28 @@
                 @endif
                 <form method="POST" action="{{ route('customer.cart.add', $product) }}" id="buy-form" data-price="{{ $product->price }}">
                     @csrf
+                    @if ($product->colors)
+                        <fieldset class="options">
+                            <legend>{{ __('Color') }}</legend>
+                            <div>
+                                @foreach ($product->colors as $color)
+                                    <label><input type="radio" name="color" value="{{ $color }}" required @checked(old('color', count($product->colors) === 1 ? $color : null) === $color)><span>@isset(\App\Support\ProductOptions::COLORS[$color])<i style="background: {{ \App\Support\ProductOptions::COLORS[$color] }}" aria-hidden="true"></i>@endisset{{ __($color) }}</span></label>
+                                @endforeach
+                            </div>
+                            @error('color') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                        </fieldset>
+                    @endif
+                    @if ($product->sizes)
+                        <fieldset class="options">
+                            <legend>{{ __('Size') }}</legend>
+                            <div>
+                                @foreach ($product->sizes as $size)
+                                    <label><input type="radio" name="size" value="{{ $size }}" required @checked(old('size', count($product->sizes) === 1 ? $size : null) === $size)><span>{{ $size }}</span></label>
+                                @endforeach
+                            </div>
+                            @error('size') <div class="text-danger small mt-1">{{ $message }}</div> @enderror
+                        </fieldset>
+                    @endif
                     <div class="product-qty">
                         <label for="quantity">{{ __('Quantity') }}</label>
                         <div class="stepper">
