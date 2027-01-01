@@ -56,7 +56,7 @@ class LoginRequest extends FormRequest
             RateLimiter::hit($this->throttleKey(), 60);
 
             throw ValidationException::withMessages([
-                'login' => 'These credentials do not match our records.',
+                'login' => __('These credentials do not match our records.'),
             ]);
         }
 
@@ -65,7 +65,7 @@ class LoginRequest extends FormRequest
 
         if (! $user->isActive()) {
             throw ValidationException::withMessages([
-                'login' => 'Your account is '.$user->status->value.'. Please contact support.',
+                'login' => __('Your account is :status. Please contact support.', ['status' => __($user->status->value)]),
             ]);
         }
 
@@ -87,7 +87,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'login' => "Too many login attempts. Please try again in {$seconds} seconds.",
+            'login' => __('Too many login attempts. Please try again in :seconds seconds.', ['seconds' => $seconds]),
         ]);
     }
 

@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use App\Enums\NotificationType;
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\AppNotification;
+use App\Models\User;
 use Illuminate\Support\Str;
 
 /** Writes in-app notifications to the project's `notifications` table. */
@@ -19,5 +22,12 @@ class Notifier
             'channel' => 'app',
             'sent_at' => now(),
         ]);
+    }
+
+    /** Tells every active admin. */
+    public function sendToAdmins(string $title, string $message, NotificationType $type = NotificationType::System): void
+    {
+        User::role(UserRole::Admin)->where('status', UserStatus::Active->value)->pluck('id')
+            ->each(fn (int $adminId) => $this->send($adminId, $title, $message, $type));
     }
 }

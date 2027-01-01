@@ -31,6 +31,6 @@ class NotificationController extends Controller
     {
         $count = $request->user()->appNotifications()->unread()->update(['is_read' => true]);
 
-        return back()->with('status', $count ? "Marked {$count} notification(s) as read." : 'No unread notifications.');
+        return back()->with('status', $count ? __('All notifications marked as read.') : __('No unread notifications.'));
     }
 }

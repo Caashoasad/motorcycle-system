@@ -28,6 +28,7 @@ class OrderPlacer
     public function __construct(
         private readonly DeliveryFeeCalculator $fees,
         private readonly Notifier $notifier,
+        private readonly StockKeeper $stock,
     ) {}
 
     /**
@@ -40,7 +41,7 @@ class OrderPlacer
         $lines = $cart->lines();
 
         if (! $merchant || $lines->isEmpty()) {
-            throw ValidationException::withMessages(['cart' => 'Your cart is empty or the shop is no longer available.']);
+            throw ValidationException::withMessages(['cart' => __('Your cart is empty or the shop is no longer available.')]);
         }
 
         $type = $merchant->shop_type->value === 'restaurant' ? OrderType::FoodOrder : OrderType::ShoppingOrder;
@@ -74,6 +75,8 @@ class OrderPlacer
         $type = $merchant->shop_type->value === 'restaurant' ? OrderType::FoodOrder : OrderType::ShoppingOrder;
 
         $order = DB::transaction(function () use ($customer, $merchant, $lines, $data, $type, $summary, $transactionReference) {
+            $taken = $this->stock->take($lines);
+
             $order = $this->createOrder($customer, [
                 'merchant_id' => $merchant->id,
                 'order_type' => $type,
@@ -98,6 +101,9 @@ class OrderPlacer
             $order->items()->createMany($lines->map(fn (array $line) => [
                 'product_id' => $line['product']->id,
                 'product_name' => $line['product']->product_name,
+                'size' => $line['size'],
+                'color' => $line['color'],
+                'stock_taken' => in_array($line['key'], $taken, true),
                 'quantity' => $line['quantity'],
                 'unit_price' => $line['product']->price,
                 'subtotal' => $line['line_total'],
@@ -203,7 +209,7 @@ class OrderPlacer
         ]);
 
         $this->notify($customer->id, 'Order '.$order->order_number.' placed',
-            $order->order_type->label().' received. We will notify you as it progresses.', NotificationType::Order);
+            $order->order_type->englishLabel().' received. We will notify you as it progresses.', NotificationType::Order);
 
         return $order;
     }
@@ -220,7 +226,7 @@ class OrderPlacer
         $isFirst = ! $customer->addresses()->exists();
 
         $customer->addresses()->create([
-            'address_name' => $data['address_name'] ?: 'Saved address',
+            'address_name' => $data['address_name'] ?: __('Saved address'),
             'full_address' => $data['address'],
             'district' => $data['district'] ?? null,
             'latitude' => $data['latitude'],

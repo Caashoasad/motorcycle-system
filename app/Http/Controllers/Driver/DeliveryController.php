@@ -62,20 +62,20 @@ class DeliveryController extends Controller
             $workflow->reject($delivery, $request->user(), $reason);
 
             // The job is no longer theirs, so its page would 404.
-            return redirect()->route('driver.dashboard')->with('status', $message);
+            return redirect()->route('driver.dashboard')->with('status', __($message));
         }
 
         if ($action === 'fail') {
             $reason = $request->validate(['reason' => ['required', 'string', 'max:300']],
-                ['reason.required' => 'Tell us what went wrong.'])['reason'];
+                ['reason.required' => __('Tell us what went wrong.')])['reason'];
             $workflow->failDelivery($delivery, $request->user(), $reason);
 
-            return back()->with('status', $message);
+            return back()->with('status', __($message));
         }
 
         $workflow->{$method}($delivery, $request->user());
 
-        return back()->with('status', $message);
+        return back()->with('status', __($message));
     }
 
     private function authorizeDriver(Request $request, Delivery $delivery): void

@@ -50,7 +50,7 @@ class DriverController extends Controller
         $notifier->send($driver->user_id, 'You are verified!',
             'Your driver account has been approved. Go online from your dashboard to start receiving deliveries.');
 
-        return back()->with('status', "{$driver->user->full_name} is now a verified driver.");
+        return back()->with('status', __(':name is now a verified driver.', ['name' => $driver->user->full_name]));
     }
 
     public function reject(Request $request, DriverProfile $driver, AdminActivityLogger $log, Notifier $notifier): RedirectResponse
@@ -67,6 +67,6 @@ class DriverController extends Controller
         $notifier->send($driver->user_id, 'Driver verification not approved',
             'Your driver registration was not approved'.($reason ? ": {$reason}" : '.').' Please contact support to update your details.');
 
-        return back()->with('status', "{$driver->user->full_name}'s registration was rejected.");
+        return back()->with('status', __('The registration of :name was rejected.', ['name' => $driver->user->full_name]));
     }
 }

@@ -74,7 +74,7 @@ class PaymentController extends Controller
             };
 
             if (! in_array($next, $allowed, true)) {
-                abort(422, 'This payment can no longer be changed to that status.');
+                abort(422, __('This payment can no longer be changed to that status.'));
             }
 
             $lockedPayment->update([
@@ -90,6 +90,6 @@ class PaymentController extends Controller
             );
         });
 
-        return back()->with('status', 'Payment status updated.');
+        return back()->with('status', __('Payment status updated.'));
     }
 }

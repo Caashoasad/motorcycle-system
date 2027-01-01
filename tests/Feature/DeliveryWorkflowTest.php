@@ -237,13 +237,33 @@ class DeliveryWorkflowTest extends TestCase
         $this->actingAs($this->driver)->get("/driver/deliveries/{$order->delivery->id}")->assertNotFound();
     }
 
+    public function test_merchant_dashboard_counts_only_its_own_shop(): void
+    {
+        $order = $this->placeFoodOrder();
+        $rival = User::factory()->merchant()->create();
+        Merchant::create(['user_id' => $rival->id, 'shop_name' => 'Rival', 'shop_type' => 'shop', 'address' => 'Port', 'status' => 'approved']);
+
+        $this->actingAs($this->owner)->get('/merchant/dashboard')->assertOk()
+            ->assertViewHas('newOrders', 1)->assertViewHas('monthSales', 0.0)->assertSee($order->order_number);
+
+        $order->update(['status' => 'delivered', 'delivered_at' => now()]);
+        $this->get('/merchant/dashboard')->assertViewHas('newOrders', 0)->assertViewHas('monthSales', 9.0);
+
+        $this->actingAs($rival)->get('/merchant/dashboard')->assertOk()
+            ->assertViewHas('monthSales', 0.0)->assertDontSee($order->order_number);
+    }
+
     public function test_merchant_can_decline_a_new_order(): void
     {
         $order = $this->placeFoodOrder();
+        $item = $order->items()->firstOrFail();
+        $item->update(['stock_taken' => true]);
+        $item->product->stocks()->create(['quantity' => 1]);
 
         $this->step($this->owner, "/merchant/orders/{$order->id}/reject")->assertSessionHasErrors('reason');
         $this->actingAs($this->owner)->patch("/merchant/orders/{$order->id}/reject", ['reason' => 'Sold out'])->assertSessionHasNoErrors();
 
+        $this->assertSame(1 + $item->quantity, $item->product->stocks()->value('quantity'));
         $this->assertSame('cancelled', $order->fresh()->status->value);
         $this->assertSame('cancelled', $order->delivery->fresh()->delivery_status->value);
         $this->assertTrue(AppNotification::where('user_id', $this->customer->id)->where('message', 'like', '%Sold out%')->exists());

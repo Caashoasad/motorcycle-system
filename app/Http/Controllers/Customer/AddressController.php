@@ -35,7 +35,7 @@ class AddressController extends Controller
             $user->addresses()->create($data + ['is_default' => $makeDefault]);
         });
 
-        return redirect()->route('customer.addresses.index')->with('status', 'Address saved.');
+        return redirect()->route('customer.addresses.index')->with('status', __('Address saved.'));
     }
 
     public function update(Request $request, Address $address): RedirectResponse
@@ -51,7 +51,7 @@ class AddressController extends Controller
             $address->update($data + ['is_default' => $address->is_default || ! empty($data['is_default'])]);
         });
 
-        return redirect()->route('customer.addresses.index')->with('status', 'Address updated.');
+        return redirect()->route('customer.addresses.index')->with('status', __('Address updated.'));
     }
 
     public function makeDefault(Request $request, Address $address): RedirectResponse
@@ -63,7 +63,7 @@ class AddressController extends Controller
             $address->update(['is_default' => true]);
         });
 
-        return back()->with('status', "“{$address->address_name}” is now your default address.");
+        return back()->with('status', __('“:name” is now your default address.', ['name' => $address->address_name]));
     }
 
     public function destroy(Request $request, Address $address): RedirectResponse
@@ -79,7 +79,7 @@ class AddressController extends Controller
             }
         });
 
-        return back()->with('status', 'Address deleted. Past orders keep their delivery address.');
+        return back()->with('status', __('Address deleted. Past orders keep their delivery address.'));
     }
 
     private function authorizeAddress(Request $request, Address $address): void

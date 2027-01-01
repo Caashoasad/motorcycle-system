@@ -7,6 +7,7 @@ use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AdminActivityLogger;
+use App\Support\Locale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -25,7 +26,7 @@ class GoogleAuthController extends Controller
     {
         if ($request->filled('error')) {
             return redirect()->route('login')->withErrors([
-                'google' => 'Google sign-in was cancelled. Please try again.',
+                'google' => __('Google sign-in was cancelled. Please try again.'),
             ]);
         }
 
@@ -33,7 +34,7 @@ class GoogleAuthController extends Controller
             $googleUser = Socialite::driver('google')->user();
         } catch (InvalidStateException) {
             return redirect()->route('login')->withErrors([
-                'google' => 'Google sign-in expired. Please try again.',
+                'google' => __('Google sign-in expired. Please try again.'),
             ]);
         }
 
@@ -46,7 +47,7 @@ class GoogleAuthController extends Controller
             || ($googleUser->user['verified_email'] ?? false) !== true
         ) {
             return redirect()->route('login')->withErrors([
-                'google' => 'Google did not provide a verified email address. Please use another sign-in method.',
+                'google' => __('Google did not provide a verified email address. Please use another sign-in method.'),
             ]);
         }
 
@@ -55,13 +56,13 @@ class GoogleAuthController extends Controller
 
         if ($user?->google_id && $user->google_id !== $googleId) {
             return redirect()->route('login')->withErrors([
-                'google' => 'This email is connected to a different Google account. Please sign in another way.',
+                'google' => __('This email is connected to a different Google account. Please sign in another way.'),
             ]);
         }
 
         if ($user && ! $user->isActive()) {
             return redirect()->route('login')->withErrors([
-                'google' => 'Your account is not active. Please contact support.',
+                'google' => __('Your account is not active. Please contact support.'),
             ]);
         }
 
@@ -87,6 +88,6 @@ class GoogleAuthController extends Controller
         $logger->log($user, 'auth.login', 'Signed in with Google');
 
         return redirect()->intended(route('dashboard'))
-            ->with('status', 'Welcome back, '.$user->full_name.'!');
+            ->with('status', __('Welcome back, :name!', ['name' => $user->full_name], Locale::resolve($request, $user)));
     }
 }

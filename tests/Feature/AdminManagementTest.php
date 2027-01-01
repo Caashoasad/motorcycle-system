@@ -155,6 +155,81 @@ class AdminManagementTest extends TestCase
         $this->assertSame('Rice', $mine->fresh()->product_name);
     }
 
+    public function test_merchant_adds_and_removes_extra_product_photos(): void
+    {
+        Storage::fake('public');
+        $this->seed(\Database\Seeders\DeliveryFeeRuleSeeder::class);
+        $merchant = $this->pendingMerchant();
+        $merchant->update(['status' => 'approved']);
+        $details = ['product_name' => 'Shoes', 'price' => '20.00', 'availability' => 'available'];
+        $photos = fn (int $count) => array_map(fn (int $n) => UploadedFile::fake()->image("side{$n}.jpg"), range(1, $count));
+
+        $this->actingAs($merchant->owner)->post(route('merchant.products.store'), $details + [
+            'image' => UploadedFile::fake()->image('front.jpg'), 'photos' => $photos(4),
+        ])->assertSessionHasNoErrors();
+
+        $product = Product::firstOrFail();
+        [$first, $second] = $product->photos;
+        $this->assertCount(4, $product->photos);
+        $this->actingAs(User::factory()->create())->get(route('customer.products.show', $product))
+            ->assertOk()->assertSeeInOrder([$product->image, $first->path, $second->path]);
+
+        // Two more would pass the limit, unless one is removed in the same save.
+        $update = route('merchant.products.update', $product);
+        $this->actingAs($merchant->owner)->put($update, $details + ['photos' => $photos(2)])->assertSessionHasErrors('photos');
+        $this->put($update, $details + ['photos' => $photos(2), 'remove_photos' => [$first->id]])->assertSessionHasNoErrors();
+        $this->assertSame(5, $product->photos()->count());
+        Storage::disk('public')->assertMissing($first->path)->assertExists($second->path);
+
+        // Photos of another product are left alone.
+        $other = Product::create(['merchant_id' => $merchant->id, 'product_name' => 'Rice', 'price' => 1]);
+        $this->put(route('merchant.products.update', $other), $details + ['remove_photos' => [$second->id]]);
+        $this->assertModelExists($second);
+        Storage::disk('public')->assertExists($second->path);
+
+        $this->put($update, $details + ['remove_photos' => [$second->id], 'photos' => [UploadedFile::fake()->create('virus.pdf', 10)]])->assertSessionHasErrors('photos.0');
+        $this->assertModelExists($second);
+    }
+
+    public function test_merchant_sets_sizes_and_colors_in_either_language(): void
+    {
+        $merchant = $this->pendingMerchant();
+        $details = ['product_name' => 'Shoes', 'price' => '20.00', 'availability' => 'available'];
+
+        $this->actingAs($merchant->owner)->post(route('merchant.products.store'), $details + ['sizes' => ' 40, 41,,40 ', 'colors' => 'madow, WHITE, Turquoise'])
+            ->assertSessionHasNoErrors();
+        $product = Product::firstOrFail();
+        $this->assertSame(['40', '41'], $product->sizes);
+        $this->assertSame(['Black', 'White', 'Turquoise'], $product->colors);
+
+        $update = route('merchant.products.update', $product);
+        $this->put($update, $details + ['sizes' => implode(',', range(1, 16))])->assertSessionHasErrors('sizes');
+        $this->put($update, $details + ['sizes' => '', 'colors' => ''])->assertSessionHasNoErrors();
+        $this->assertFalse($product->fresh()->hasOptions());
+    }
+
+    public function test_merchant_counts_stock_without_losing_sales_made_meanwhile(): void
+    {
+        $merchant = $this->pendingMerchant();
+        $details = ['product_name' => 'Shoes', 'price' => '20.00', 'availability' => 'available', 'sizes' => '40, 41', 'colors' => 'Madow', 'track_stock' => '1'];
+        $row = fn (string $size, $quantity, $was = null) => ['size' => $size, 'color' => 'Madow', 'quantity' => $quantity, 'was' => $was];
+
+        $this->actingAs($merchant->owner)->post(route('merchant.products.store'), $details + ['stock' => [$row('40', 10), $row('41', '')]])->assertSessionHasNoErrors();
+        $product = Product::firstOrFail();
+        $this->assertSame([10, 0], [$product->stockFor('40', 'Black'), $product->stockFor('41', 'Black')]);
+
+        // Two are sold while the merchant has the form open showing 10, then 5 are added.
+        $product->stocks()->where('size', '40')->decrement('quantity', 2);
+        $update = route('merchant.products.update', $product);
+        $this->put($update, $details + ['stock' => [$row('40', 15, 10), $row('41', 0, 0)]])->assertSessionHasNoErrors();
+        $this->assertSame(13, $product->fresh()->stockFor('40', 'Black'));
+        $this->get(route('merchant.products.index'))->assertOk()->assertSee('1 choice sold out');
+
+        $this->put($update, $details + ['stock' => [$row('40', -1, 13)]])->assertSessionHasErrors('stock.0.quantity');
+        $this->put($update, ['track_stock' => null] + $details)->assertSessionHasNoErrors();
+        $this->assertNull($product->fresh()->stockFor('40', 'Black'));
+    }
+
     public function test_merchant_can_update_own_shop_profile_without_changing_approval(): void
     {
         $merchant = $this->pendingMerchant();

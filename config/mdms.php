@@ -10,8 +10,11 @@
 
 return [
 
+    // Language for visitors who haven't chosen one: "so" (Somali) or "en" (English).
+    'default_locale' => env('MDMS_DEFAULT_LOCALE', 'so'),
+
     'brand' => [
-        'name' => env('APP_NAME', 'MDMS'),
+        'name' => env('MDMS_BRAND_NAME', 'OOGGO'),
         'tagline' => 'Fast motorcycle delivery across Bosaso',
         // Design system palette (also defined as CSS variables in public/css/mdms.css).
         'colors' => [
@@ -26,6 +29,11 @@ return [
     'currency' => [
         'code' => env('MDMS_CURRENCY', 'USD'),
         'symbol' => env('MDMS_CURRENCY_SYMBOL', '$'),
+    ],
+
+    'orders' => [
+        // Minutes after ordering in which a customer can cancel, if nobody has started on the order.
+        'cancel_minutes' => (int) env('MDMS_CANCEL_MINUTES', 5),
     ],
 
     // Launch market. Used to centre maps and as the coordinate fallback.
@@ -47,7 +55,7 @@ return [
     'sms' => [
         // "log" writes SMS to storage/logs/laravel.log; real providers are added in Phase 10.
         'driver' => env('SMS_DRIVER', 'log'),
-        'sender_id' => env('SMS_SENDER_ID', 'MDMS'),
+        'sender_id' => env('SMS_SENDER_ID', 'OOGGO'),
     ],
 
     'payments' => [

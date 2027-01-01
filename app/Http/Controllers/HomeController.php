@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\ApprovalStatus;
 use App\Enums\OrderType;
 use App\Enums\UserRole;
+use App\Http\Controllers\Customer\ServiceController;
 use App\Models\DeliveryFeeRule;
-use App\Models\DriverProfile;
-use App\Models\Merchant;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Throwable;
 
@@ -19,29 +19,39 @@ class HomeController extends Controller
     public function __invoke(Request $request): View
     {
         // The public page must render even if the database isn't migrated yet:
-        // figures and pricing then simply show as unavailable.
-        $stats = null;
-        $feeRules = collect();
+        // prices and products are then simply left out.
+        $rules = collect();
+        $products = collect();
 
         try {
-            $stats = [
-                'merchants' => Merchant::approved()->count(),
-                'drivers' => DriverProfile::where('verification_status', ApprovalStatus::Approved->value)->count(),
-                'customers' => User::role(UserRole::Customer)->count(),
-                'orders' => Order::count(),
-            ];
+            $rules = collect(OrderType::cases())
+                ->mapWithKeys(fn (OrderType $type) => [$type->value => DeliveryFeeRule::currentFor($type)]);
 
-            $feeRules = collect(OrderType::cases())
-                ->map(fn (OrderType $type) => ['type' => $type, 'rule' => DeliveryFeeRule::currentFor($type)]);
+            $products = Product::orderable()->inStock()
+                ->whereNotNull('image')
+                ->whereHas('merchant', fn (Builder $merchant) => $merchant->approved())
+                ->with('merchant:id,shop_name')
+                ->latest('id')->limit(8)->get();
         } catch (Throwable $e) {
             report($e);
-            $stats = null;
-            $feeRules = collect();
         }
+
+        $isStaff = $request->user() && $request->user()->role !== UserRole::Customer;
+
+        $services = collect(ServiceController::SERVICES)->map(fn (array $service, string $key) => $service + [
+            'rule' => $rules->get($key),
+            'from' => $rules->get($key)?->feeFor(0),
+            // The ordering pages are for customers; everyone else goes to their own area.
+            'href' => match (true) {
+                $isStaff => route('dashboard'),
+                isset($service['route']) => route('customer.request.create', ['type' => $service['route']]),
+                default => route('customer.services', $service['target']),
+            },
+        ]);
 
         $myOrders = $request->user() ? $this->ordersFor($request->user()) : null;
 
-        return view('home', compact('stats', 'feeRules', 'myOrders'));
+        return view('home', compact('services', 'products', 'myOrders', 'isStaff'));
     }
 
     /**

@@ -37,6 +37,6 @@ class DeliveryRequestController extends Controller
         $order = $placer->placeDeliveryRequest($request->user(), OrderType::from($type), $request->deliveryData());
 
         return redirect()->route('customer.orders.show', $order)
-            ->with('status', "Request {$order->order_number} sent! We'll assign a driver shortly.");
+            ->with('status', __('Request :order sent. We will assign a driver shortly.', ['order' => $order->order_number]));
     }
 }

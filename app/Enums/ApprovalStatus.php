@@ -21,4 +21,14 @@ enum ApprovalStatus: string
             self::Rejected => 'danger',
         };
     }
+
+    /** Bootstrap Icons class. */
+    public function icon(): string
+    {
+        return match ($this) {
+            self::Pending => 'bi-hourglass-split',
+            self::Approved => 'bi-patch-check',
+            self::Rejected => 'bi-x-octagon',
+        };
+    }
 }

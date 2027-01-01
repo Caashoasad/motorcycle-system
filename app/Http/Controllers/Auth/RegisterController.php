@@ -81,7 +81,7 @@ class RegisterController extends Controller
         $message = match ($role) {
             UserRole::Driver => 'Account created. Your driver profile is pending admin verification.',
             UserRole::Merchant => 'Account created. Your business is pending admin approval.',
-            default => 'Welcome to '.config('mdms.brand.name').', '.$user->full_name.'!',
+            default => __('Welcome to :brand, :name!', ['brand' => config('mdms.brand.name'), 'name' => $user->full_name]),
         };
 
         // A guest who was sent here from "Order now" goes straight back to ordering.

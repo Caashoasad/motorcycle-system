@@ -51,7 +51,7 @@ class MerchantController extends Controller
         $notifier->send($merchant->user_id, "{$merchant->shop_name} is live!",
             'Your business has been approved and is now visible to customers. Add your products to start receiving orders.');
 
-        return back()->with('status', "{$merchant->shop_name} is approved and visible to customers.");
+        return back()->with('status', __(':name is approved and visible to customers.', ['name' => $merchant->shop_name]));
     }
 
     public function reject(Request $request, Merchant $merchant, AdminActivityLogger $log, Notifier $notifier): RedirectResponse
@@ -64,6 +64,6 @@ class MerchantController extends Controller
         $notifier->send($merchant->user_id, 'Business application not approved',
             "{$merchant->shop_name} was not approved".($reason ? ": {$reason}" : '.').' Please contact support.');
 
-        return back()->with('status', "{$merchant->shop_name} was rejected and hidden from customers.");
+        return back()->with('status', __(':name was rejected and hidden from customers.', ['name' => $merchant->shop_name]));
     }
 }

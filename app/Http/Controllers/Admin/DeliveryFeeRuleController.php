@@ -46,7 +46,7 @@ class DeliveryFeeRuleController extends Controller
             foreach ($existingRules as $rule) {
                 if ($rule->effective_from->greaterThanOrEqualTo($startsAt)) {
                     throw ValidationException::withMessages([
-                        'effective_from' => 'A rule for this service is already scheduled at or after this time.',
+                        'effective_from' => __('A rule for this service is already scheduled at or after this time.'),
                     ]);
                 }
 
@@ -54,7 +54,7 @@ class DeliveryFeeRuleController extends Controller
                     $endsAt = $startsAt->copy()->subSecond();
                     if ($endsAt->lessThan($rule->effective_from)) {
                         throw ValidationException::withMessages([
-                            'effective_from' => 'The new rule must start after the current rule has begun.',
+                            'effective_from' => __('The new rule must start after the current rule has begun.'),
                         ]);
                     }
                     $rule->update(['effective_to' => $endsAt]);
@@ -77,6 +77,6 @@ class DeliveryFeeRuleController extends Controller
             );
         });
 
-        return back()->with('status', 'Delivery fee rule scheduled.');
+        return back()->with('status', __('Delivery fee rule scheduled.'));
     }
 }

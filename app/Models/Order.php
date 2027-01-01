@@ -54,6 +54,18 @@ class Order extends Model
         return $this->belongsTo(Merchant::class);
     }
 
+    /** Seconds left for the customer to cancel; 0 once time is up or work on the order has started. */
+    public function cancelSecondsLeft(): int
+    {
+        if ($this->status !== OrderStatus::Pending) {
+            return 0;
+        }
+
+        $deadline = $this->created_at->copy()->addMinutes(config('mdms.orders.cancel_minutes'));
+
+        return max(0, $deadline->getTimestamp() - now()->getTimestamp());
+    }
+
     public function cancelledBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'cancelled_by');

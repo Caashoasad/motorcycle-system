@@ -116,6 +116,22 @@ class CustomerAccountTest extends TestCase
         $this->patch(route('customer.orders.cancel', $order))->assertSessionHasErrors('cancel');
     }
 
+    public function test_customer_can_cancel_only_within_the_time_limit(): void
+    {
+        config()->set('mdms.orders.cancel_minutes', 5);
+        $this->freezeSecond();
+        $order = $this->placeParcel();
+        $page = route('customer.orders.show', $order);
+
+        $this->travel(4)->minutes();
+        $this->actingAs($this->customer)->get($page)->assertOk()->assertSee('data-seconds="60"', false);
+
+        $this->travel(1)->minutes();
+        $this->get($page)->assertOk()->assertDontSee('Yes, cancel this order');
+        $this->patch(route('customer.orders.cancel', $order))->assertSessionHasErrors('cancel');
+        $this->assertSame('pending', $order->fresh()->status->value);
+    }
+
     public function test_review_only_after_delivery_and_once(): void
     {
         $merchant = Merchant::create(['user_id' => User::factory()->merchant()->create()->id, 'shop_name' => 'S', 'shop_type' => 'shop', 'address' => 'A', 'status' => 'approved']);

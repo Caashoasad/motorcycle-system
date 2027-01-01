@@ -31,11 +31,11 @@ class ProfileController extends Controller
 
         $merchant->update($data);
 
-        return back()->with('status', 'Shop profile updated.');
+        return back()->with('status', __('Shop profile updated.'));
     }
 
     private function merchant(Request $request): Merchant
     {
-        return $request->user()->merchant ?? abort(404, 'No business profile for this account.');
+        return $request->user()->merchant ?? abort(404, __('No business profile for this account.'));
     }
 }

@@ -29,7 +29,7 @@ class DeliveryFeeCalculator
 
         if ($distance !== null && $distance > $maxDistance) {
             throw ValidationException::withMessages([
-                'address' => "Delivery is available only within {$maxDistance} km. Please choose an address within the service area.",
+                'address' => __('Delivery is available only within :km km. Please choose an address within the service area.', ['km' => $maxDistance]),
             ]);
         }
 

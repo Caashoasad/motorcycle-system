@@ -28,7 +28,7 @@ class CheckoutController extends Controller
         if (! $merchant || $lines->isEmpty()) {
             $cart->clear();
 
-            return redirect()->route('customer.services')->with('status', 'Your cart is empty. Add something first.');
+            return redirect()->route('customer.services')->with('status', __('Your cart is empty. Add something first.'));
         }
 
         $type = $merchant->shop_type->value === 'restaurant' ? OrderType::FoodOrder : OrderType::ShoppingOrder;
@@ -49,13 +49,13 @@ class CheckoutController extends Controller
     {
         if (! $this->mockPaymentEnabled()) {
             return back()->withErrors([
-                'payment_method' => 'Online payment is not available until a payment provider is connected.',
+                'payment_method' => __('Online payment is not available until a payment provider is connected.'),
             ]);
         }
 
         if ($request->validated('payment_method') !== PaymentMethod::Golis->value) {
             return back()->withErrors([
-                'payment_method' => 'Only the Golis test payment is available in this checkout.',
+                'payment_method' => __('Only the Golis test payment is available in this checkout.'),
             ])->withInput();
         }
 
@@ -65,7 +65,7 @@ class CheckoutController extends Controller
         if (! $merchant || $lines->isEmpty()) {
             $cart->clear();
 
-            return redirect()->route('customer.services')->with('status', 'Your cart is empty. Add something first.');
+            return redirect()->route('customer.services')->with('status', __('Your cart is empty. Add something first.'));
         }
 
         $deliveryData = $request->deliveryData();
@@ -89,7 +89,7 @@ class CheckoutController extends Controller
         if (! $pending) {
             $request->session()->forget(self::PENDING_CHECKOUT_KEY);
 
-            return redirect()->route('customer.checkout')->with('status', 'Your checkout expired. Please review your delivery details again.');
+            return redirect()->route('customer.checkout')->with('status', __('Your checkout expired. Please review your delivery details again.'));
         }
 
         $summary = $placer->merchantOrderSummary($cart, $pending['data']);
@@ -115,7 +115,7 @@ class CheckoutController extends Controller
         if (! $pending) {
             $request->session()->forget(self::PENDING_CHECKOUT_KEY);
 
-            return redirect()->route('customer.checkout')->with('status', 'Your checkout expired. Please review your delivery details again.');
+            return redirect()->route('customer.checkout')->with('status', __('Your checkout expired. Please review your delivery details again.'));
         }
 
         if (! is_string($pending['quoted_total'])) {
@@ -126,7 +126,7 @@ class CheckoutController extends Controller
             $request->session()->forget(self::PENDING_CHECKOUT_KEY);
 
             return redirect()->route('customer.checkout')->withErrors([
-                'payment_method' => 'Only the Golis test payment is available in this checkout.',
+                'payment_method' => __('Only the Golis test payment is available in this checkout.'),
             ]);
         }
 
@@ -138,7 +138,7 @@ class CheckoutController extends Controller
             $request->session()->put(self::PENDING_CHECKOUT_KEY, $pending);
 
             return redirect()->route('customer.checkout.payment')
-                ->with('status', 'The total changed. Review the updated amount before confirming the test payment.');
+                ->with('status', __('The total changed. Review the updated amount before confirming the test payment.'));
         }
 
         $order = $placer->placeMerchantOrderAfterPayment(
@@ -151,7 +151,7 @@ class CheckoutController extends Controller
         $request->session()->forget(self::PENDING_CHECKOUT_KEY);
 
         return redirect()->route('customer.orders.show', $order)
-            ->with('status', "Test payment completed. Order {$order->order_number} was sent to the shop.");
+            ->with('status', __('Test payment completed. Order :order was sent to the shop.', ['order' => $order->order_number]));
     }
 
     /**

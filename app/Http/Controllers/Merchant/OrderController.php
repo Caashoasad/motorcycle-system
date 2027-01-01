@@ -56,10 +56,10 @@ class OrderController extends Controller
         };
 
         return back()->with('status', match ($action) {
-            'confirm' => "Order {$order->order_number} confirmed.",
-            'prepare' => "Order {$order->order_number} is being prepared.",
-            'ready' => "Order {$order->order_number} is ready for the driver.",
-            'reject' => "Order {$order->order_number} declined. The customer has been told.",
+            'confirm' => __('Order :order confirmed.', ['order' => $order->order_number]),
+            'prepare' => __('Order :order is being prepared.', ['order' => $order->order_number]),
+            'ready' => __('Order :order is ready for the driver.', ['order' => $order->order_number]),
+            'reject' => __('Order :order declined. The customer has been told.', ['order' => $order->order_number]),
         });
     }
 }

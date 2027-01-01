@@ -320,6 +320,190 @@ class CustomerOrderingTest extends TestCase
         $this->assertSame('1.50', $order->total_amount);
     }
 
+    public function test_product_page_shows_the_product_and_only_other_items_for_sale(): void
+    {
+        $this->suqaar->update(['description' => 'With rice and salad']);
+        Product::create(['merchant_id' => $this->restaurant->id, 'category_id' => $this->suqaar->category_id, 'product_name' => 'Fish Plate', 'price' => 6]);
+
+        $this->actingAs($this->customer)->get(route('customer.products.show', $this->suqaar))
+            ->assertOk()
+            ->assertSee('With rice and salad')
+            ->assertSee('Buy now')
+            ->assertSee('Fish Plate')
+            ->assertDontSee('Hidden Dish');
+    }
+
+    public function test_product_page_hides_buying_when_unavailable_and_is_missing_for_unapproved_shops(): void
+    {
+        $url = route('customer.products.show', $this->suqaar);
+        $this->suqaar->update(['availability' => 'unavailable']);
+        $this->actingAs($this->customer)->get($url)->assertOk()->assertSee('Not for sale right now')->assertDontSee('Buy now');
+
+        $this->restaurant->update(['status' => 'rejected']);
+        $this->get($url)->assertNotFound();
+    }
+
+    public function test_buy_now_adds_the_quantity_and_goes_to_checkout(): void
+    {
+        $this->actingAs($this->customer)
+            ->post(route('customer.cart.add', $this->suqaar), ['quantity' => 3, 'buy_now' => '1'])
+            ->assertRedirect(route('customer.checkout'));
+
+        $this->assertSame([$this->suqaar->id => 3], app(\App\Services\Ordering\Cart::class)->quantities());
+    }
+
+    private function pastOrder(User $customer): Order
+    {
+        $order = Order::create([
+            'order_number' => 'MD-PAST-1', 'customer_id' => $customer->id, 'merchant_id' => $this->restaurant->id,
+            'order_type' => 'food_order', 'status' => 'delivered', 'pickup_address' => 'Main Road',
+            'delivery_address' => 'Near the market', 'subtotal' => 12, 'delivery_fee' => 1.5, 'total_amount' => 13.5,
+        ]);
+        $order->items()->create(['product_id' => $this->suqaar->id, 'product_name' => 'Chicken Suqaar', 'quantity' => 3, 'unit_price' => 4, 'subtotal' => 12]);
+
+        return $order;
+    }
+
+    public function test_order_page_shows_what_was_bought_at_the_price_paid(): void
+    {
+        $this->suqaar->update(['image' => 'products/suqaar.webp', 'description' => 'With rice and salad']);
+        $order = $this->pastOrder($this->customer);
+
+        $this->actingAs($this->customer)->get(route('customer.orders.show', $order))
+            ->assertOk()
+            ->assertSee('products/suqaar.webp')
+            ->assertSee('With rice and salad')
+            ->assertSee('$4.00 × 3')
+            ->assertSee('$13.50');
+    }
+
+    public function test_order_page_still_works_after_the_product_is_archived(): void
+    {
+        $order = $this->pastOrder($this->customer);
+        $this->suqaar->delete();
+
+        $this->actingAs($this->customer)->get(route('customer.orders.show', $order))
+            ->assertOk()->assertSee('Chicken Suqaar')->assertSee('Not for sale right now');
+    }
+
+    public function test_ordering_again_fills_the_cart_with_items_still_for_sale(): void
+    {
+        $order = $this->pastOrder($this->customer);
+        $archived = Product::create(['merchant_id' => $this->restaurant->id, 'product_name' => 'Old Dish', 'price' => 2, 'category_id' => $this->suqaar->category_id]);
+        $order->items()->create(['product_id' => $archived->id, 'product_name' => 'Old Dish', 'quantity' => 1, 'unit_price' => 2, 'subtotal' => 2]);
+        $archived->delete();
+
+        $this->actingAs($this->customer)->post(route('customer.orders.reorder', $order))
+            ->assertRedirect(route('customer.checkout'))
+            ->assertSessionHas('status', 'Some items are no longer for sale. The rest are in your cart.');
+
+        $this->assertSame([$this->suqaar->id => 3], app(\App\Services\Ordering\Cart::class)->quantities());
+    }
+
+    public function test_ordering_again_is_refused_when_nothing_is_for_sale_or_the_order_is_not_yours(): void
+    {
+        $order = $this->pastOrder($this->customer);
+
+        $this->actingAs(User::factory()->create())->post(route('customer.orders.reorder', $order))->assertNotFound();
+
+        $this->suqaar->update(['availability' => 'unavailable']);
+        $this->actingAs($this->customer)->post(route('customer.orders.reorder', $order))->assertSessionHasErrors('reorder');
+        $this->assertTrue(app(\App\Services\Ordering\Cart::class)->isEmpty());
+    }
+
+    public function test_chosen_size_and_color_follow_the_item_from_cart_to_order(): void
+    {
+        $this->suqaar->update(['sizes' => ['M', 'L'], 'colors' => ['Black']]);
+        $add = route('customer.cart.add', $this->suqaar);
+
+        $this->actingAs($this->customer)->post($add)->assertSessionHasErrors(['size', 'color']);
+        $this->post($add, ['size' => 'XXL', 'color' => 'Black'])->assertSessionHasErrors('size');
+
+        $this->post($add, ['size' => 'M', 'color' => 'Black', 'quantity' => 2])->assertSessionHasNoErrors();
+        $this->post($add, ['size' => 'L', 'color' => 'Black']);
+        $this->post($add, ['size' => 'L', 'color' => 'Black']);
+
+        $cart = app(\App\Services\Ordering\Cart::class);
+        $this->assertSame([2, 2], array_values($cart->quantities()));
+        $this->patch(route('customer.cart.update', $cart->lines()[1]['key']), ['quantity' => 1]);
+
+        $this->post('/customer/checkout', $this->checkoutPayload())->assertSessionHasNoErrors();
+        $this->get(route('customer.checkout.payment'))->assertOk()->assertSee('Size: L, Color: Black');
+        $this->post(route('customer.checkout.test-payment'))->assertRedirect();
+
+        $order = Order::firstOrFail();
+        $this->assertSame([['M', 'Black', 2], ['L', 'Black', 1]], $order->items->map(fn ($item) => [$item->size, $item->color, $item->quantity])->all());
+        $this->get(route('customer.orders.show', $order))->assertOk()->assertSee('Size: M, Color: Black');
+        $this->actingAs($this->restaurant->owner)->get(route('merchant.orders.index'))->assertOk()->assertSee('Size: L, Color: Black');
+
+        // Size L is no longer sold, so only M comes back when ordering again.
+        $this->suqaar->update(['sizes' => ['M']]);
+        $this->actingAs($this->customer)->post(route('customer.orders.reorder', $order))
+            ->assertSessionHas('status', 'Some items are no longer for sale. The rest are in your cart.');
+        $this->assertSame(['M'], $cart->lines()->pluck('size')->all());
+    }
+
+    public function test_customers_cannot_buy_more_than_is_left(): void
+    {
+        $this->suqaar->update(['sizes' => ['M', 'L']]);
+        $this->suqaar->stocks()->createMany([['size' => 'M', 'quantity' => 3], ['size' => 'L', 'quantity' => 0]]);
+        $add = route('customer.cart.add', $this->suqaar);
+        $cart = app(\App\Services\Ordering\Cart::class);
+
+        $this->actingAs($this->customer)->post($add, ['size' => 'L'])->assertSessionHasErrors('workflow');
+        $this->post($add, ['size' => 'M', 'quantity' => 2])->assertSessionHasNoErrors();
+        $this->post($add, ['size' => 'M', 'quantity' => 2])->assertSessionHasErrors('workflow');
+        $this->assertSame(2, $cart->count());
+
+        // Someone else buys two first, so the cart goes down to what is left.
+        $this->suqaar->stocks()->where('size', 'M')->update(['quantity' => 1]);
+        $this->assertSame([1], $cart->lines()->pluck('quantity')->all());
+
+        $this->suqaar->stocks()->update(['quantity' => 0]);
+        $this->assertTrue($cart->lines()->isEmpty());
+        $this->get(route('customer.products.show', $this->suqaar))->assertOk()->assertSee('Sold out')->assertDontSee('id="buy-form"', false);
+    }
+
+    public function test_stock_goes_down_with_an_order_and_back_up_once_when_cancelled(): void
+    {
+        $this->suqaar->stocks()->create(['quantity' => 5]);
+        $left = fn () => $this->suqaar->stocks()->value('quantity');
+
+        $this->actingAs($this->customer)->post(route('customer.cart.add', $this->suqaar), ['quantity' => 2]);
+        $this->post('/customer/checkout', $this->checkoutPayload());
+        $this->get(route('customer.checkout.payment'))->assertOk();
+        $this->assertSame(5, $left());
+        $this->post(route('customer.checkout.test-payment'))->assertSessionHasNoErrors();
+        $this->assertSame(3, $left());
+
+        $order = Order::firstOrFail();
+        $this->patch(route('customer.orders.cancel', $order))->assertSessionHasNoErrors();
+        $this->patch(route('customer.orders.cancel', $order))->assertSessionHasErrors('cancel');
+        $this->assertSame(5, $left());
+    }
+
+    public function test_an_order_is_refused_when_the_last_item_sells_during_payment(): void
+    {
+        $this->suqaar->stocks()->create(['quantity' => 1]);
+        $line = ['key' => $this->suqaar->id, 'product' => $this->suqaar, 'size' => null, 'color' => null, 'quantity' => 1];
+        $stock = app(\App\Services\Ordering\StockKeeper::class);
+
+        $this->assertSame([$this->suqaar->id], $stock->take(collect([$line])));
+        $this->expectException(\Illuminate\Validation\ValidationException::class);
+        $stock->take(collect([$line]));
+    }
+
+    public function test_cart_drops_a_size_the_shop_stopped_selling(): void
+    {
+        $this->suqaar->update(['sizes' => ['M', 'L']]);
+        $this->actingAs($this->customer)->post(route('customer.cart.add', $this->suqaar), ['size' => 'L']);
+        $this->suqaar->update(['sizes' => ['M']]);
+
+        $cart = app(\App\Services\Ordering\Cart::class);
+        $this->assertTrue($cart->lines()->isEmpty());
+        $this->assertTrue($cart->isEmpty());
+    }
+
     public function test_customer_cannot_view_someone_elses_order(): void
     {
         $this->actingAs($this->customer)->post('/customer/request/personal_pickup', [

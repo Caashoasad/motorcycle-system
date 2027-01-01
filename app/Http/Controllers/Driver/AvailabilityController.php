@@ -24,17 +24,17 @@ class AvailabilityController extends Controller
         $profile = $driver->driverProfile;
 
         if (! $profile || $profile->verification_status !== ApprovalStatus::Approved) {
-            return back()->withErrors(['workflow' => 'You can go online once an admin has verified your profile.']);
+            return back()->withErrors(['workflow' => __('You can go online once an admin has verified your profile.')]);
         }
 
         if (Delivery::where('driver_id', $driver->id)->whereIn('delivery_status', DeliveryWorkflow::ACTIVE_DELIVERY)->exists()) {
-            return back()->withErrors(['workflow' => 'Finish or decline your current job before changing your status.']);
+            return back()->withErrors(['workflow' => __('Finish or decline your current job before changing your status.')]);
         }
 
         $profile->update(['availability' => $data['availability']]);
 
         return back()->with('status', $data['availability'] === 'available'
-            ? 'You are online. New jobs will appear here.'
-            : 'You are offline. You will not receive new jobs.');
+            ? __('You are online. New jobs will appear here.')
+            : __('You are offline. You will not receive new jobs.'));
     }
 }

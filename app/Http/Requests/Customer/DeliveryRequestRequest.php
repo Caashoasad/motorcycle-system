@@ -36,16 +36,16 @@ class DeliveryRequestRequest extends DeliveryDetailsRequest
     public function messages(): array
     {
         return parent::messages() + [
-            'pickup_contact_phone.regex' => 'Enter a valid pickup phone number, e.g. +252 90 123 4567.',
-            'pickup_address.required' => 'Enter where the driver should pick up.',
+            'pickup_contact_phone.regex' => __('Enter a valid pickup phone number, e.g. +252 90 123 4567.'),
+            'pickup_address.required' => __('Enter where the driver should pick up.'),
         ];
     }
 
     public function attributes(): array
     {
         return parent::attributes() + [
-            'pickup_contact_name' => 'pickup contact name',
-            'pickup_contact_phone' => 'pickup phone number',
+            'pickup_contact_name' => __('pickup contact name'),
+            'pickup_contact_phone' => __('pickup phone number'),
         ];
     }
 

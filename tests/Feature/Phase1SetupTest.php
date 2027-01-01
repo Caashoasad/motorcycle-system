@@ -25,10 +25,10 @@ class Phase1SetupTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('MDMS')
+            ->assertSee('OOGGO')
             ->assertDontSee('System status')
             ->assertSee('Order now')
-            ->assertSee('Parcel Delivery')
+            ->assertSee('Parcel delivery')
             ->assertSee('$1.50'); // parcel base fee from the seeded rule
     }
 

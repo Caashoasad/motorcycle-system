@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\EnsureUserHasRole::class,
         ]);
 
+        $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);
+
         // Guests hitting protected pages go to login; signed-in users hitting
         // login/register go to their own role dashboard.
         $middleware->redirectGuestsTo(fn () => route('login'));

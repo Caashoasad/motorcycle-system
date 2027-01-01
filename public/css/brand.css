@@ -1,0 +1,139 @@
+/* =========================================================
+   OOGGO look for the public, sign-in and customer pages.
+   Loaded after mdms.css, whose colour tokens it replaces.
+   Orange and navy are sampled from the logo artwork.
+   ========================================================= */
+
+:root {
+    --o-navy: #0E1F40;
+    --o-navy-soft: #1B3363;
+    --o-orange: #FF7A00;
+    --o-orange-hover: #F06F00;
+    --o-orange-text: #B34B00;
+    --o-tint: #FFF1E4;
+    --o-mist: #F4F6FA;
+    --o-line: #DFE5EE;
+    --o-slate: #56627A;
+    --o-surface: #FFFFFF;
+    --o-heading: var(--o-navy);
+
+    --mdms-navy: var(--o-navy);
+    --mdms-navy-700: var(--o-navy-soft);
+    --mdms-orange: var(--o-orange);
+    --mdms-orange-600: var(--o-orange-hover);
+    --mdms-orange-100: var(--o-tint);
+    --mdms-canvas: #FFFFFF;
+    --mdms-text: #17233B;
+    --mdms-muted: var(--o-slate);
+    --mdms-border: var(--o-line);
+
+    --bs-primary-rgb: 14, 31, 64;
+    --bs-body-font-family: 'Lexend', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --bs-body-line-height: 1.6;
+    --bs-link-color-rgb: 14, 31, 64;
+    --bs-link-hover-color: var(--o-orange-text);
+    --bs-link-hover-color-rgb: 179, 75, 0;
+}
+[data-bs-theme="dark"] {
+    --o-line: #263556;
+    --o-slate: #9DABC4;
+    --o-mist: #14213D;
+    --o-surface: #111C35;
+    --o-tint: #33231A;
+    --o-orange-text: #FFA04D;
+    --o-heading: #F3F6FB;
+    --bs-link-color-rgb: 214, 224, 243;
+    --bs-link-hover-color-rgb: 255, 160, 77;
+}
+
+h1, h2, h3, h4, h5, h6 { color: var(--o-heading); font-weight: 600; letter-spacing: -.02em; }
+.text-mdms-orange { color: var(--o-orange) !important; }
+:focus-visible { outline: 3px solid var(--o-orange); outline-offset: 2px; }
+
+/* ---------- Buttons ---------- */
+.btn { --bs-btn-border-radius: 10px; --bs-btn-font-weight: 500; }
+.btn-lg { --bs-btn-border-radius: 12px; --bs-btn-font-size: 1rem; --bs-btn-padding-y: .8rem; --bs-btn-padding-x: 1.4rem; }
+.btn-sm { --bs-btn-border-radius: 8px; }
+.btn-mdms { --bs-btn-disabled-bg: var(--o-orange); --bs-btn-disabled-border-color: var(--o-orange); --bs-btn-disabled-color: var(--o-navy); --bs-btn-active-color: var(--o-navy); --bs-btn-focus-shadow-rgb: 255, 122, 0; font-weight: 600; }
+.btn-navy { --bs-btn-active-bg: var(--o-navy-soft); --bs-btn-active-color: #fff; font-weight: 500; }
+[data-bs-theme="dark"] .btn-navy { --bs-btn-bg: #2A4478; --bs-btn-border-color: #2A4478; }
+.btn-outline-secondary { --bs-btn-color: var(--o-heading); --bs-btn-border-color: var(--o-line); --bs-btn-hover-bg: var(--o-mist); --bs-btn-hover-color: var(--o-heading); --bs-btn-hover-border-color: var(--o-slate); --bs-btn-active-bg: var(--o-mist); --bs-btn-active-color: var(--o-heading); }
+.btn-link { --bs-btn-color: var(--o-heading); --bs-btn-hover-color: var(--o-orange-text); }
+
+/* ---------- Forms ---------- */
+.form-control, .form-select { border-color: #C9D2E0; border-radius: 10px; }
+[data-bs-theme="dark"] .form-control, [data-bs-theme="dark"] .form-select { border-color: #33456B; }
+.form-control:focus, .form-select:focus { border-color: var(--o-orange); box-shadow: 0 0 0 .2rem rgba(255, 122, 0, .22); }
+.form-check-input:checked { background-color: var(--o-navy); border-color: var(--o-navy); }
+[data-bs-theme="dark"] .form-check-input:checked { background-color: var(--o-orange); border-color: var(--o-orange); }
+.form-label { color: var(--o-heading); }
+
+/* ---------- Brand mark ---------- */
+.brand { display: inline-flex; align-items: center; gap: .55rem; flex-shrink: 0; text-decoration: none; color: var(--o-heading); font-weight: 700; font-size: 1.3rem; letter-spacing: -.03em; line-height: 1; }
+.brand:hover { color: var(--o-heading); }
+.brand img { width: 58px; height: auto; }
+.brand b { font-weight: inherit; color: var(--o-orange); }
+.brand .for-dark { display: none; }
+.brand-light, .brand-light:hover { color: #fff; }
+.brand-light .for-dark, [data-bs-theme="dark"] .brand .for-dark { display: block; }
+.brand-light .for-light, [data-bs-theme="dark"] .brand .for-light { display: none; }
+
+/* ---------- Language switch ---------- */
+.lang { display: inline-flex; border: 1px solid var(--o-line); border-radius: 9px; padding: 2px; }
+.lang a { padding: .3rem .6rem; border-radius: 7px; font-size: .8rem; font-weight: 500; line-height: 1.3; text-decoration: none; color: var(--o-slate); }
+.lang a:hover { color: var(--o-heading); }
+.lang a[aria-current] { background: var(--o-navy); color: #fff; }
+[data-bs-theme="dark"] .lang a[aria-current] { background: #2A4478; }
+
+.lang-btn { display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 10px; background: transparent; color: var(--o-heading); font-size: 1.2rem; }
+.lang-btn:hover, .lang-btn[aria-expanded="true"] { background: var(--o-mist); }
+.lang-menu { --bs-dropdown-min-width: 10rem; --bs-dropdown-link-active-bg: var(--o-mist); --bs-dropdown-link-active-color: var(--o-heading); }
+.lang-menu .dropdown-item { display: flex; align-items: center; justify-content: space-between; padding-block: .5rem; }
+.lang-menu [aria-current] { font-weight: 600; }
+.lang-menu .bi { color: var(--o-orange-text); }
+.dash-topbar .lang-btn { width: 38px; height: 38px; color: var(--d-muted); font-size: 1.1rem; }
+
+/* ---------- Speed lines from the logo ---------- */
+.streaks { position: absolute; pointer-events: none; fill: var(--o-orange); }
+
+/* ---------- The four services: one bar, four doors ---------- */
+.services { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--o-line); border-radius: 14px; background: var(--o-surface); overflow: hidden; }
+.services a { display: flex; align-items: center; gap: 1rem; padding: 1.35rem 1.4rem; color: inherit; text-decoration: none; border-left: 1px solid var(--o-line); }
+.services a:first-child { border-left: 0; }
+.services a:hover { background: var(--o-tint); }
+.services a:focus-visible { outline-offset: -3px; }
+.services .bi { font-size: 1.65rem; line-height: 1; color: var(--o-orange); }
+.services strong { display: block; font-weight: 600; line-height: 1.3; color: var(--o-heading); }
+.services small { display: block; margin-top: .15rem; font-size: .82rem; color: var(--o-slate); }
+@media (max-width: 991.98px) {
+    .services { grid-template-columns: repeat(2, 1fr); }
+    .services a:nth-child(odd) { border-left: 0; }
+    .services a:nth-child(n+3) { border-top: 1px solid var(--o-line); }
+}
+@media (max-width: 575.98px) {
+    .services a { flex-direction: column; align-items: flex-start; gap: .55rem; padding: 1rem; }
+}
+
+/* ---------- Product photos ---------- */
+.dish { position: relative; display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
+.dish-photo { display: grid; place-items: center; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: var(--o-mist); color: var(--o-slate); font-size: 2rem; }
+.dish-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+.dish:hover .dish-photo img { transform: scale(1.04); }
+.dish-name { margin-top: .7rem; font-weight: 500; line-height: 1.35; color: var(--o-heading); }
+.dish-meta { font-size: .84rem; color: var(--o-slate); }
+.dish-meta a { color: inherit; }
+.dish-foot { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: auto; padding-top: .5rem; }
+.dish-price { font-weight: 600; color: var(--o-heading); font-variant-numeric: tabular-nums; }
+
+/* ---------- Tab bar on phones ---------- */
+.store-badge { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--o-orange); color: #0E1F40; font-size: .68rem; font-weight: 700; line-height: 18px; text-align: center; }
+.store-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; display: flex; padding: .4rem .25rem calc(.4rem + env(safe-area-inset-bottom)); background: var(--o-surface); border-top: 1px solid var(--o-line); }
+.store-tabbar a, .store-tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .3rem 0; font-size: .72rem; font-weight: 500; text-decoration: none; border: 0; background: none; color: var(--o-slate); }
+.store-tabbar .bi { font-size: 1.3rem; line-height: 1.2; }
+.store-tabbar a.active { color: var(--o-heading); }
+.store-tabbar a.active .bi { color: var(--o-orange); }
+.store-tabbar .store-badge { top: -4px; right: -11px; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

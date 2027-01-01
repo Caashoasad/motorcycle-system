@@ -7,8 +7,14 @@ namespace App\Enums\Concerns;
  */
 trait HasLabels
 {
-    /** Human-readable label, e.g. "on_the_way" => "On The Way". */
+    /** Human-readable label in the reader's language, e.g. "on_the_way" => "On The Way". */
     public function label(): string
+    {
+        return __($this->englishLabel());
+    }
+
+    /** The label for text that is saved, which is always English. */
+    public function englishLabel(): string
     {
         return ucwords(str_replace('_', ' ', $this->value));
     }

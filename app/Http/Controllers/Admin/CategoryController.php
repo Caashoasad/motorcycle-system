@@ -31,7 +31,7 @@ class CategoryController extends Controller
         $category = Category::create($data);
         $log->log($request->user(), 'category.created', "Created category #{$category->id} {$category->category_name}");
 
-        return back()->with('status', "Category “{$category->category_name}” added.");
+        return back()->with('status', __('Category “:name” added.', ['name' => $category->category_name]));
     }
 
     public function update(Request $request, Category $category, AdminActivityLogger $log): RedirectResponse
@@ -44,7 +44,7 @@ class CategoryController extends Controller
         $category->update($data);
         $log->log($request->user(), 'category.updated', "Updated category #{$category->id} {$category->category_name}");
 
-        return back()->with('status', "Category “{$category->category_name}” updated.");
+        return back()->with('status', __('Category “:name” updated.', ['name' => $category->category_name]));
     }
 
     /** Products in a deleted category keep existing with no category (FK ON DELETE SET NULL). */
@@ -54,6 +54,6 @@ class CategoryController extends Controller
         $category->delete();
         $log->log($request->user(), 'category.deleted', "Deleted category {$name}");
 
-        return back()->with('status', "Category “{$name}” deleted. Its products are now uncategorised.");
+        return back()->with('status', __('Category “:name” deleted. Its products are now uncategorised.', ['name' => $name]));
     }
 }

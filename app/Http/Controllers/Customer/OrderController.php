@@ -35,8 +35,7 @@ class OrderController extends Controller
             : collect($statuses)->sum(fn ($s) => $counts[$s] ?? 0));
 
         $orders = $request->user()->orders()
-            ->with('merchant:id,shop_name')
-            ->withCount('items')
+            ->with(['merchant:id,shop_name,status', 'items.product'])
             ->when(self::FILTERS[$filter], fn (Builder $b, array $statuses) => $b->whereIn('status', $statuses))
             ->when($q !== '', fn (Builder $b) => $b->where(fn (Builder $w) => $w
                 ->where('order_number', 'like', $like)
@@ -62,7 +61,7 @@ class OrderController extends Controller
         // Customers only ever see their own orders (404, not 403, so ids can't be probed).
         abort_unless($order->customer_id === $request->user()->id, 404);
 
-        $order->load(['items', 'merchant', 'delivery.driver:id,full_name,phone', 'payments', 'statusHistory', 'review']);
+        $order->load(['items.product.category:id,category_name', 'items.product.stocks', 'merchant', 'delivery.driver:id,full_name,phone', 'payments', 'statusHistory', 'review']);
 
         return view('customer.orders.show', compact('order'));
     }
