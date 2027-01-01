@@ -256,3 +256,32 @@
     .order-item { padding-inline: 1rem; }
     .order-item .item-photo { width: 84px; height: 84px; }
 }
+
+/* ---------- Product page ---------- */
+.dish a.dish-name { text-decoration: none; }
+.dish .dish-meta a, .dish-foot form { position: relative; z-index: 2; }
+.product { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
+.product-photo { display: grid; place-items: center; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: var(--o-tint); color: var(--o-orange); font-size: 6rem; }
+.product-photo img { width: 100%; height: 100%; object-fit: cover; }
+.product-info h1 { margin: 0 0 .35rem; font-size: clamp(1.6rem, 2.8vw, 2.2rem); font-weight: 700; }
+.product-price { margin: 1rem 0; color: var(--o-heading); font-size: 1.9rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.product-text { max-width: 60ch; white-space: pre-line; }
+.product-qty { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0 1.1rem; }
+.product-qty strong { margin-left: auto; color: var(--o-heading); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.product-qty .stepper button { width: 44px; height: 44px; }
+.stepper button:disabled { opacity: .35; }
+.stepper input { width: 3rem; border: 0; background: transparent; color: var(--o-heading); font-weight: 600; text-align: center; appearance: textfield; }
+.stepper input::-webkit-inner-spin-button { appearance: none; }
+.product-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.product-facts { display: grid; gap: 1rem; margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--o-line); }
+.product-facts > div { display: flex; gap: .9rem; }
+.product-facts > div > .bi { color: var(--o-orange-text); font-size: 1.35rem; line-height: 1.2; }
+.product-facts small { display: block; color: var(--o-slate); font-size: .88rem; }
+@media (max-width: 767.98px) {
+    .product { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    .product-photo { aspect-ratio: 4 / 3; }
+    .product-price { margin: .6rem 0; font-size: 1.6rem; }
+    .product-qty { margin: 1rem 0; }
+    .product-buttons { gap: .5rem; }
+    .product-buttons .btn { --bs-btn-padding-x: .25rem; --bs-btn-font-size: .92rem; white-space: nowrap; }
+}

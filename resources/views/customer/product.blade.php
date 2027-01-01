@@ -1,0 +1,118 @@
+@extends('layouts.customer')
+
+@section('title', $product->product_name)
+
+@section('breadcrumb')
+    <li class="breadcrumb-item"><a href="{{ route('customer.merchants.show', $merchant) }}">{{ $merchant->shop_name }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ $product->product_name }}</li>
+@endsection
+
+@php
+    $cur = config('mdms.currency.symbol');
+    $maxQty = \App\Services\Ordering\Cart::MAX_QTY;
+@endphp
+
+@section('content')
+    <div class="product">
+        <div class="product-photo">
+            @if ($product->image)
+                <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->product_name }}">
+            @else
+                <i class="bi {{ $merchant->shop_type->icon() }}" aria-hidden="true"></i>
+            @endif
+        </div>
+
+        <div class="product-info">
+            <h1>{{ $product->product_name }}</h1>
+            @if ($product->category)
+                <p class="text-body-secondary mb-0"><i class="bi bi-tag me-1" aria-hidden="true"></i>{{ __($product->category->category_name) }}</p>
+            @endif
+            <p class="product-price">{{ $cur }}{{ number_format((float) $product->price, 2) }}</p>
+
+            @if ($product->description)
+                <p class="product-text">{{ $product->description }}</p>
+            @endif
+
+            @if ($product->isOrderable())
+                @if ($otherCart)
+                    <div class="alert alert-warning small" role="status"><i class="bi bi-exclamation-triangle me-1" aria-hidden="true"></i> {{ __('Your cart has items from :shop. Adding from this shop will start a new cart.', ['shop' => $otherCart->shop_name]) }}</div>
+                @endif
+                <form method="POST" action="{{ route('customer.cart.add', $product) }}" id="buy-form" data-price="{{ $product->price }}">
+                    @csrf
+                    <div class="product-qty">
+                        <label for="quantity">{{ __('Quantity') }}</label>
+                        <div class="stepper">
+                            <button type="button" data-step="-1" aria-label="{{ __('One less :product', ['product' => $product->product_name]) }}"><i class="bi bi-dash-lg" aria-hidden="true"></i></button>
+                            <input id="quantity" name="quantity" type="number" inputmode="numeric" min="1" max="{{ $maxQty }}" value="1" required>
+                            <button type="button" data-step="1" aria-label="{{ __('One more :product', ['product' => $product->product_name]) }}"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+                        </div>
+                        <strong id="line-total" aria-live="polite">{{ $cur }}{{ number_format((float) $product->price, 2) }}</strong>
+                    </div>
+                    @error('quantity') <div class="text-danger small mb-2">{{ $message }}</div> @enderror
+                    <div class="product-buttons">
+                        <button class="btn btn-lg btn-outline-secondary" type="submit"><i class="bi bi-bag-plus me-1" aria-hidden="true"></i> {{ __('Add to cart') }}</button>
+                        <button class="btn btn-lg btn-mdms" type="submit" name="buy_now" value="1"><i class="bi bi-lightning-charge-fill me-1" aria-hidden="true"></i> {{ __('Buy now') }}</button>
+                    </div>
+                </form>
+                @if ($inCart)
+                    <p class="mt-3 mb-0"><i class="bi bi-bag-check me-1 text-mdms-orange" aria-hidden="true"></i>{{ __('In your cart: :count.', ['count' => $inCart]) }} <a href="{{ route('customer.checkout') }}">{{ __('Checkout') }}</a></p>
+                @endif
+            @else
+                <div class="alert alert-warning mb-0"><i class="bi bi-slash-circle me-1" aria-hidden="true"></i> {{ __('Not for sale right now') }}</div>
+            @endif
+
+            <div class="product-facts">
+                <div>
+                    <i class="bi bi-shop" aria-hidden="true"></i>
+                    <span><a href="{{ route('customer.merchants.show', $merchant) }}" class="fw-semibold">{{ $merchant->shop_name }}</a>
+                        @if ($ratingCount)
+                            <span class="text-nowrap ms-1"><i class="bi bi-star-fill text-mdms-orange small" aria-hidden="true"></i> {{ number_format((float) $rating, 1) }} <span class="text-body-secondary">({{ trans_choice(':count rating|:count ratings', $ratingCount) }})</span></span>
+                        @endif
+                        <small>{{ $merchant->address }}</small></span>
+                </div>
+                <div>
+                    <i class="bi bi-scooter" aria-hidden="true"></i>
+                    <span>{{ __('Delivery from :price', ['price' => $cur.number_format($baseFee, 2)]) }}
+                        <small>{{ __('The final fee depends on the distance to your address.') }}</small></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if ($others->isNotEmpty())
+        <div class="section-head">
+            <h2><i class="bi bi-grid" aria-hidden="true"></i>{{ __('More from :shop', ['shop' => $merchant->shop_name]) }}</h2>
+            <a href="{{ route('customer.merchants.show', $merchant) }}">{{ __('View all') }}</a>
+        </div>
+        <div class="dishes dishes-4">
+            @foreach ($others as $other)
+                @include('customer.partials.product-card', ['product' => $other->setRelation('merchant', $merchant)])
+            @endforeach
+        </div>
+    @endif
+@endsection
+
+@push('scripts')
+    <script>
+        (function () {
+            var form = document.getElementById('buy-form');
+            if (!form) { return; }
+            var input = document.getElementById('quantity');
+            var total = document.getElementById('line-total');
+            var currency = @json($cur);
+
+            function quantity() { return Math.min(+input.max, Math.max(1, parseInt(input.value, 10) || 1)); }
+            function paint() {
+                total.textContent = currency + (quantity() * form.dataset.price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                form.querySelector('[data-step="-1"]').disabled = quantity() <= 1;
+                form.querySelector('[data-step="1"]').disabled = quantity() >= +input.max;
+            }
+            form.querySelectorAll('[data-step]').forEach(function (button) {
+                button.addEventListener('click', function () { input.value = quantity() + Number(button.dataset.step); paint(); });
+            });
+            input.addEventListener('input', paint);
+            input.addEventListener('change', function () { input.value = quantity(); paint(); });
+            paint();
+        })();
+    </script>
+@endpush

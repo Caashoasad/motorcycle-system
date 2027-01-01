@@ -7,7 +7,7 @@
             <i class="bi {{ $product->merchant->shop_type->icon() }}" aria-hidden="true"></i>
         @endif
     </span>
-    <span class="dish-name">{{ $product->product_name }}</span>
+    <a href="{{ route('customer.products.show', $product) }}" class="dish-name stretched-link">{{ $product->product_name }}</a>
     @if ($showShop ?? false)
         <span class="dish-meta"><i class="bi bi-shop me-1" aria-hidden="true"></i><a href="{{ route('customer.merchants.show', $product->merchant) }}">{{ $product->merchant->shop_name }}</a></span>
     @elseif ($product->description)

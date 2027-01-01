@@ -109,7 +109,7 @@
                 <h2 class="mb-4">{{ __('Ready to order today') }}</h2>
                 <div class="dish-rail">
                     @foreach ($products as $product)
-                        <a href="{{ $isStaff ? route('dashboard') : route('customer.merchants.show', $product->merchant_id) }}" class="dish">
+                        <a href="{{ $isStaff ? route('dashboard') : route('customer.products.show', $product) }}" class="dish">
                             <span class="dish-photo"><img src="{{ asset('storage/'.$product->image) }}" alt="" loading="lazy"></span>
                             <span class="dish-name">{{ $product->product_name }}</span>
                             <span class="dish-meta">{{ $product->merchant->shop_name }}</span>

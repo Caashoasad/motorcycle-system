@@ -9,6 +9,7 @@ use App\Models\DeliveryFeeRule;
 use App\Models\Merchant;
 use App\Models\Product;
 use App\Services\Ordering\Cart;
+use App\Services\Ordering\DeliveryFeeCalculator;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -110,6 +111,27 @@ class ServiceController extends Controller
             'q' => $q,
             'cartLines' => $cart->merchantId() === $merchant->id ? $cart->lines() : collect(),
             'otherCart' => $cart->merchantId() !== null && $cart->merchantId() !== $merchant->id ? $cart->merchant() : null,
+        ]);
+    }
+
+    public function product(Product $product, Cart $cart, DeliveryFeeCalculator $fees): View
+    {
+        $product->load(['merchant', 'category:id,category_name']);
+        $merchant = $product->merchant;
+        abort_unless($product->is_active && $merchant->status->value === 'approved', 404);
+
+        $type = $merchant->shop_type === ShopType::Restaurant ? OrderType::FoodOrder : OrderType::ShoppingOrder;
+
+        return view('customer.product', [
+            'product' => $product,
+            'merchant' => $merchant,
+            'rating' => $merchant->reviews()->avg('merchant_rating'),
+            'ratingCount' => $merchant->reviews()->whereNotNull('merchant_rating')->count(),
+            'baseFee' => $fees->quote($type, null, null, null, null)['fee'],
+            'inCart' => $cart->quantities()[$product->id] ?? 0,
+            'otherCart' => $cart->merchantId() !== null && $cart->merchantId() !== $merchant->id ? $cart->merchant() : null,
+            'others' => $merchant->products()->orderable()->whereKeyNot($product->id)
+                ->orderByRaw('category_id = ? desc', [$product->category_id])->orderBy('product_name')->limit(4)->get(),
         ]);
     }
 }

@@ -102,6 +102,8 @@ Route::middleware(['auth', 'role:customer'])->prefix('customer')->name('customer
     Route::get('/services', [Customer\ServiceController::class, 'index'])->name('services');
     Route::get('/merchants/{merchant}', [Customer\ServiceController::class, 'merchant'])->name('merchants.show');
 
+    Route::get('/products/{product}', [Customer\ServiceController::class, 'product'])->name('products.show');
+
     // Cart (one merchant at a time)
     Route::post('/cart/{product}', [Customer\CartController::class, 'add'])->name('cart.add');
     Route::patch('/cart/{productId}', [Customer\CartController::class, 'update'])->whereNumber('productId')->name('cart.update');

@@ -79,7 +79,7 @@
                         <div class="order-item">
                             @include('customer.partials.item-photo')
                             <div class="order-item-text">
-                                <h3>{{ $item->product_name }}</h3>
+                                <h3>@if ($shopOpen && $item->product?->isOrderable())<a href="{{ route('customer.products.show', $item->product_id) }}" class="text-reset">{{ $item->product_name }}</a>@else{{ $item->product_name }}@endif</h3>
                                 @if ($item->product?->category)
                                     <div class="small text-body-secondary"><i class="bi bi-tag me-1" aria-hidden="true"></i>{{ __($item->product->category->category_name) }}</div>
                                 @endif

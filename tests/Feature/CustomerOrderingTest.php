@@ -320,6 +320,38 @@ class CustomerOrderingTest extends TestCase
         $this->assertSame('1.50', $order->total_amount);
     }
 
+    public function test_product_page_shows_the_product_and_only_other_items_for_sale(): void
+    {
+        $this->suqaar->update(['description' => 'With rice and salad']);
+        Product::create(['merchant_id' => $this->restaurant->id, 'category_id' => $this->suqaar->category_id, 'product_name' => 'Fish Plate', 'price' => 6]);
+
+        $this->actingAs($this->customer)->get(route('customer.products.show', $this->suqaar))
+            ->assertOk()
+            ->assertSee('With rice and salad')
+            ->assertSee('Buy now')
+            ->assertSee('Fish Plate')
+            ->assertDontSee('Hidden Dish');
+    }
+
+    public function test_product_page_hides_buying_when_unavailable_and_is_missing_for_unapproved_shops(): void
+    {
+        $url = route('customer.products.show', $this->suqaar);
+        $this->suqaar->update(['availability' => 'unavailable']);
+        $this->actingAs($this->customer)->get($url)->assertOk()->assertSee('Not for sale right now')->assertDontSee('Buy now');
+
+        $this->restaurant->update(['status' => 'rejected']);
+        $this->get($url)->assertNotFound();
+    }
+
+    public function test_buy_now_adds_the_quantity_and_goes_to_checkout(): void
+    {
+        $this->actingAs($this->customer)
+            ->post(route('customer.cart.add', $this->suqaar), ['quantity' => 3, 'buy_now' => '1'])
+            ->assertRedirect(route('customer.checkout'));
+
+        $this->assertSame([$this->suqaar->id => 3], app(\App\Services\Ordering\Cart::class)->quantities());
+    }
+
     private function pastOrder(User $customer): Order
     {
         $order = Order::create([

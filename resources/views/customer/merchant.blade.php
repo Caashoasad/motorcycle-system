@@ -59,7 +59,7 @@
                     @foreach ($cartLines as $line)
                         <div class="list-row">
                             <div class="flex-grow-1 min-w-0">
-                                <div class="fw-medium">{{ $line['product']->product_name }}</div>
+                                <a href="{{ route('customer.products.show', $line['product']) }}" class="fw-medium text-reset text-decoration-none">{{ $line['product']->product_name }}</a>
                                 <div class="small text-body-secondary">{{ $cur }}{{ number_format($line['line_total'], 2) }}</div>
                             </div>
                             <form method="POST" action="{{ route('customer.cart.update', $line['product']->id) }}" class="stepper">

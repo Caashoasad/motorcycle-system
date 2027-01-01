@@ -20,7 +20,9 @@ class CartController extends Controller
 
         $replaced = $cart->add($product, (int) ($data['quantity'] ?? 1));
 
-        return back()->with('status', $replaced
+        $response = $request->boolean('buy_now') ? redirect()->route('customer.checkout') : back();
+
+        return $response->with('status', $replaced
             ? __('Your cart had items from another shop, so it was cleared. :product added.', ['product' => $product->product_name])
             : __(':product added to your cart.', ['product' => $product->product_name]));
     }
