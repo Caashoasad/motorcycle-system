@@ -18,6 +18,9 @@ class Product extends Model
 {
     use SoftDeletes;
 
+    /** Photos a merchant can add besides the main one. */
+    public const MAX_EXTRA_PHOTOS = 5;
+
     protected function casts(): array
     {
         return [
@@ -35,6 +38,12 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /** Extra photos, in the order they were added. */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ProductImage::class)->orderBy('id');
     }
 
     public function orderItems(): HasMany

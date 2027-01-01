@@ -58,6 +58,7 @@ return [
         'effective_from' => 'wakhtiga bilowga',
         'from' => 'taariikhda bilowga',
         'image' => 'sawirka',
+        'photos.*' => 'sawirka',
         'min_fee' => 'qiimaha ugu yar',
         'payment_status' => 'xaaladda lacag-bixinta',
         'price' => 'qiimaha',

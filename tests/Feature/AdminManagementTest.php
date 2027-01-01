@@ -155,6 +155,42 @@ class AdminManagementTest extends TestCase
         $this->assertSame('Rice', $mine->fresh()->product_name);
     }
 
+    public function test_merchant_adds_and_removes_extra_product_photos(): void
+    {
+        Storage::fake('public');
+        $this->seed(\Database\Seeders\DeliveryFeeRuleSeeder::class);
+        $merchant = $this->pendingMerchant();
+        $merchant->update(['status' => 'approved']);
+        $details = ['product_name' => 'Shoes', 'price' => '20.00', 'availability' => 'available'];
+        $photos = fn (int $count) => array_map(fn (int $n) => UploadedFile::fake()->image("side{$n}.jpg"), range(1, $count));
+
+        $this->actingAs($merchant->owner)->post(route('merchant.products.store'), $details + [
+            'image' => UploadedFile::fake()->image('front.jpg'), 'photos' => $photos(4),
+        ])->assertSessionHasNoErrors();
+
+        $product = Product::firstOrFail();
+        [$first, $second] = $product->photos;
+        $this->assertCount(4, $product->photos);
+        $this->actingAs(User::factory()->create())->get(route('customer.products.show', $product))
+            ->assertOk()->assertSeeInOrder([$product->image, $first->path, $second->path]);
+
+        // Two more would pass the limit, unless one is removed in the same save.
+        $update = route('merchant.products.update', $product);
+        $this->actingAs($merchant->owner)->put($update, $details + ['photos' => $photos(2)])->assertSessionHasErrors('photos');
+        $this->put($update, $details + ['photos' => $photos(2), 'remove_photos' => [$first->id]])->assertSessionHasNoErrors();
+        $this->assertSame(5, $product->photos()->count());
+        Storage::disk('public')->assertMissing($first->path)->assertExists($second->path);
+
+        // Photos of another product are left alone.
+        $other = Product::create(['merchant_id' => $merchant->id, 'product_name' => 'Rice', 'price' => 1]);
+        $this->put(route('merchant.products.update', $other), $details + ['remove_photos' => [$second->id]]);
+        $this->assertModelExists($second);
+        Storage::disk('public')->assertExists($second->path);
+
+        $this->put($update, $details + ['remove_photos' => [$second->id], 'photos' => [UploadedFile::fake()->create('virus.pdf', 10)]])->assertSessionHasErrors('photos.0');
+        $this->assertModelExists($second);
+    }
+
     public function test_merchant_can_update_own_shop_profile_without_changing_approval(): void
     {
         $merchant = $this->pendingMerchant();

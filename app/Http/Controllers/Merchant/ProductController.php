@@ -40,6 +40,7 @@ class ProductController extends Controller
         return view('merchant.products.form', [
             'merchant' => $this->merchant($request),
             'product' => new Product(['availability' => 'available', 'is_active' => true]),
+            'photos' => collect(),
             'categories' => Category::orderBy('category_name')->get(),
         ]);
     }
@@ -54,6 +55,7 @@ class ProductController extends Controller
         }
 
         $product = $merchant->products()->create($data);
+        $this->addPhotos($request, $product);
 
         return redirect()->route('merchant.products.index')->with('status', __('“:name” added.', ['name' => $product->product_name]));
     }
@@ -65,6 +67,7 @@ class ProductController extends Controller
         return view('merchant.products.form', [
             'merchant' => $this->merchant($request),
             'product' => $product,
+            'photos' => $product->photos,
             'categories' => Category::orderBy('category_name')->get(),
         ]);
     }
@@ -72,7 +75,7 @@ class ProductController extends Controller
     public function update(Request $request, Product $product): RedirectResponse
     {
         $this->authorizeProduct($request, $product);
-        $data = $this->validated($request);
+        $data = $this->validated($request, $product);
 
         if ($request->hasFile('image')) {
             $old = $product->image;
@@ -83,6 +86,8 @@ class ProductController extends Controller
         }
 
         $product->update($data);
+        $this->removePhotos($request, $product);
+        $this->addPhotos($request, $product);
 
         return redirect()->route('merchant.products.index')->with('status', __('“:name” updated.', ['name' => $product->product_name]));
     }
@@ -116,8 +121,25 @@ class ProductController extends Controller
         abort_unless($product->merchant_id === $this->merchant($request)->id, 404);
     }
 
-    private function validated(Request $request): array
+    private function addPhotos(Request $request, Product $product): void
     {
+        foreach ($request->file('photos', []) as $photo) {
+            $product->photos()->create(['path' => $photo->store('products', 'public')]);
+        }
+    }
+
+    private function removePhotos(Request $request, Product $product): void
+    {
+        $removed = $product->photos()->whereKey($request->input('remove_photos', []))->get();
+
+        $product->photos()->whereKey($removed->modelKeys())->delete();
+        Storage::disk('public')->delete($removed->pluck('path')->all());
+    }
+
+    private function validated(Request $request, ?Product $product = null): array
+    {
+        $kept = $product?->photos()->whereKeyNot(array_filter((array) $request->input('remove_photos'), 'is_numeric'))->count() ?? 0;
+
         $data = $request->validate([
             'product_name' => ['required', 'string', 'max:150'],
             'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')],
@@ -125,9 +147,15 @@ class ProductController extends Controller
             'price' => ['required', 'numeric', 'min:0', 'max:99999999.99', 'decimal:0,2'],
             'availability' => ['required', Rule::in(['available', 'unavailable'])],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'photos' => ['nullable', 'array', 'max:'.max(0, Product::MAX_EXTRA_PHOTOS - $kept)],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_photos' => ['nullable', 'array'],
+            'remove_photos.*' => ['integer'],
+        ], [
+            'photos.max' => __('A product can have up to :count extra photos.', ['count' => Product::MAX_EXTRA_PHOTOS]),
         ]);
 
-        unset($data['image']);
+        unset($data['image'], $data['photos'], $data['remove_photos']);
         $data['is_active'] = true;
 
         return $data;

@@ -10,15 +10,34 @@
 @php
     $cur = config('mdms.currency.symbol');
     $maxQty = \App\Services\Ordering\Cart::MAX_QTY;
+    $gallery = $product->photos->pluck('path')->prepend($product->image)->filter()->values();
 @endphp
 
 @section('content')
     <div class="product">
-        <div class="product-photo">
-            @if ($product->image)
-                <img src="{{ asset('storage/'.$product->image) }}" alt="{{ $product->product_name }}">
+        <div class="product-media">
+            @if ($gallery->count() > 1)
+                <div class="gallery">
+                    <div class="gallery-track" id="gallery" tabindex="0" role="region" aria-label="{{ __('Product photos') }}">
+                        @foreach ($gallery as $path)
+                            <div class="product-photo"><img src="{{ asset('storage/'.$path) }}" alt="{{ $product->product_name }}, {{ __('photo :number of :total', ['number' => $loop->iteration, 'total' => $loop->count]) }}" @if (! $loop->first) loading="lazy" @endif></div>
+                        @endforeach
+                    </div>
+                    <span class="gallery-count" id="gallery-count" aria-hidden="true">1/{{ $gallery->count() }}</span>
+                </div>
+                <div class="gallery-thumbs" id="gallery-thumbs">
+                    @foreach ($gallery as $path)
+                        <button type="button" aria-label="{{ __('Show photo :number', ['number' => $loop->iteration]) }}" @if ($loop->first) aria-current="true" @endif><img src="{{ asset('storage/'.$path) }}" alt=""></button>
+                    @endforeach
+                </div>
             @else
-                <i class="bi {{ $merchant->shop_type->icon() }}" aria-hidden="true"></i>
+                <div class="product-photo">
+                    @if ($gallery->isNotEmpty())
+                        <img src="{{ asset('storage/'.$gallery->first()) }}" alt="{{ $product->product_name }}">
+                    @else
+                        <i class="bi {{ $merchant->shop_type->icon() }}" aria-hidden="true"></i>
+                    @endif
+                </div>
             @endif
         </div>
 
@@ -94,6 +113,22 @@
 
 @push('scripts')
     <script>
+        (function () {
+            var track = document.getElementById('gallery');
+            if (!track) { return; }
+            var thumbs = Array.from(document.getElementById('gallery-thumbs').children);
+            var count = document.getElementById('gallery-count');
+
+            thumbs.forEach(function (thumb, index) {
+                thumb.addEventListener('click', function () { track.scrollTo({ left: index * track.clientWidth }); });
+            });
+            track.addEventListener('scroll', function () {
+                var current = Math.round(track.scrollLeft / track.clientWidth);
+                count.textContent = (current + 1) + '/' + thumbs.length;
+                thumbs.forEach(function (thumb, index) { thumb.toggleAttribute('aria-current', index === current); if (index === current) { thumb.setAttribute('aria-current', 'true'); } });
+            }, { passive: true });
+        })();
+
         (function () {
             var form = document.getElementById('buy-form');
             if (!form) { return; }

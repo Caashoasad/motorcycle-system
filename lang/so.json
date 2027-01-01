@@ -1059,5 +1059,14 @@
     "Buy now": "Hadda iibso",
     "In your cart: :count.": "Dambiishaada waxaa ku jira: :count.",
     ":count rating|:count ratings": ":count qiimayn|:count qiimayn",
-    "More from :shop": "Alaabta kale ee :shop"
+    "More from :shop": "Alaabta kale ee :shop",
+    "Main photo": "Sawirka koowaad",
+    "More photos": "Sawirro dheeraad ah",
+    "Up to :count. Show other sides and close-ups.": "Ilaa :count sawir. Tus dhinacyada kale iyo meelaha u dhow.",
+    "A product can have up to :count extra photos.": "Alaabtu waxay yeelan kartaa ilaa :count sawir oo dheeraad ah.",
+    "Extra photo :number": "Sawirka dheeraadka ah :number",
+    "Remove": "Ka saar",
+    "Product photos": "Sawirrada alaabta",
+    "photo :number of :total": "sawirka :number ee :total",
+    "Show photo :number": "Tus sawirka :number"
 }
